@@ -180,6 +180,8 @@ def render(args):
              f"stationary bout {args.bout_index} ({bout[0]:.0f}-{bout[1]:.0f} s)  |  {args.speed:g}x speed")
     fig, im, state_text, clock, lines, cursors = build_figure(
         frames[0], trk, window_bouts, window, title, args.cmap, args.vlim)
+    if args.data_label:
+        fig.text(0.005, 0.008, f"data: {args.data_label}", fontsize=10, color="gray")
 
     out_fps = THERMAL_FPS * args.speed
     out = Path(args.out)
@@ -224,6 +226,7 @@ def parse_args(argv=None):
     p.add_argument("--speed", type=float, default=5.0, help="playback speed; output fps = 10 * speed")
     p.add_argument("--cmap", default="inferno")
     p.add_argument("--vlim", type=float, nargs=2, default=[15.0, 35.0], help="fixed thermal color limits (°C)")
+    p.add_argument("--data-label", default="", help="data version shown in the title, e.g. retrack_v3_2026-10")
     p.add_argument("--out", required=True)
     return p.parse_args(argv)
 
