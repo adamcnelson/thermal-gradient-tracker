@@ -35,3 +35,12 @@ def test_in_bout_inclusive_edges_and_gaps():
     assert mmv.in_bout(bouts, 10.0) and mmv.in_bout(bouts, 40.0)
     assert not mmv.in_bout(bouts, 25.0)
     assert not mmv.in_bout([], 15.0)
+
+
+def test_gaussian_smooth_keeps_gaps_and_level():
+    import pandas as pd
+    y = pd.Series([30.0, 31.0, 30.0, 31.0, np.nan, 30.0, 31.0, 30.0, 31.0])
+    s = mmv.gaussian_smooth(y, 2.0)
+    assert np.isnan(s[4])                      # gap is not bridged
+    assert s.drop(4).between(30.2, 30.8).all()  # alternation damped toward the mean
+    pd.testing.assert_series_equal(mmv.gaussian_smooth(y, 0), y)

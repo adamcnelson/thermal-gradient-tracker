@@ -35,6 +35,7 @@ from src.seq_io import (  # noqa: E402
 )
 
 THERMAL_FPS = 10.0
+SMOOTHED_COL = "mouse_surface_temp_mean"  # display-only smoothing (--smooth-sigma-sec); other traces stay raw
 STATIONARY_VEL_THRESH = 4.0  # px/s, same threshold line as the bouts_diagnostic QC plot
 
 TRACKS = [  # (column, y label, color)
@@ -92,7 +93,16 @@ def trace_up_to(t, y, t_now):
     return tt, yy
 
 
-def load_inputs(results_dir, video_file, bout_index, pad_sec):
+def gaussian_smooth(y, sigma_samples):
+    """Centered Gaussian smoothing of a 1 Hz series; NaN gaps stay NaN (never bridged)."""
+    if sigma_samples <= 0:
+        return y
+    half = int(np.ceil(3 * sigma_samples))
+    smoothed = y.rolling(2 * half + 1, center=True, min_periods=1, win_type="gaussian").mean(std=sigma_samples)
+    return smoothed.where(y.notna())
+
+
+def load_inputs(results_dir, video_file, bout_index, pad_sec, smooth_sigma_sec=0.0):
     bouts = pd.read_csv(Path(results_dir) / "bout_table.csv")
     bout = bouts[(bouts.video_file == video_file) & (bouts.bout_index == bout_index)]
     if bout.empty:
@@ -104,7 +114,10 @@ def load_inputs(results_dir, video_file, bout_index, pad_sec):
     cols = ["video_file", "elapsed_time_sec", "mouse_id", "virus", "injection"] + [c for c, _, _ in TRACKS]
     chunks = pd.read_csv(Path(results_dir) / "master_tracking_with_metadata.csv",
                          usecols=cols, chunksize=200_000)
-    trk = pd.concat(c[c.video_file == video_file] for c in chunks)
+    trk = pd.concat(c[c.video_file == video_file] for c in chunks).sort_values("elapsed_time_sec")
+    margin = 1 + 4 * smooth_sigma_sec  # smooth before cropping so the window edges are not truncated
+    trk = trk[(trk.elapsed_time_sec >= t0 - margin) & (trk.elapsed_time_sec <= t1 + margin)].copy()
+    trk[SMOOTHED_COL] = gaussian_smooth(trk[SMOOTHED_COL], smooth_sigma_sec)  # tracking is 1 Hz: 1 sample = 1 s
     trk = trk[(trk.elapsed_time_sec >= t0 - 1) & (trk.elapsed_time_sec <= t1 + 1)]
     return trk.sort_values("elapsed_time_sec").reset_index(drop=True), (b0, b1), (t0, t1), window_bouts
 
@@ -159,7 +172,8 @@ def build_figure(frame_c, trk, bouts, window, title, cmap, vlim):
 
 
 def render(args):
-    trk, bout, window, window_bouts = load_inputs(args.results_dir, args.video_file, args.bout_index, args.pad_sec)
+    trk, bout, window, window_bouts = load_inputs(
+        args.results_dir, args.video_file, args.bout_index, args.pad_sec, args.smooth_sigma_sec)
     seq_path = Path(args.seq_root) / args.seq_subdir / args.video_file
     if not seq_path.exists():
         matches = list(Path(args.seq_root).glob(f"*/{args.video_file}"))
@@ -180,8 +194,11 @@ def render(args):
              f"stationary bout {args.bout_index} ({bout[0]:.0f}-{bout[1]:.0f} s)  |  {args.speed:g}x speed")
     fig, im, state_text, clock, lines, cursors = build_figure(
         frames[0], trk, window_bouts, window, title, args.cmap, args.vlim)
-    if args.data_label:
-        fig.text(0.005, 0.008, f"data: {args.data_label}", fontsize=10, color="gray")
+    notes = [f"data: {args.data_label}"] if args.data_label else []
+    if args.smooth_sigma_sec > 0:
+        notes.append(f"mouse surface temperature Gaussian-smoothed for display (sigma = {args.smooth_sigma_sec:g} s)")
+    if notes:
+        fig.text(0.005, 0.008, "   |   ".join(notes), fontsize=10, color="gray")
 
     out_fps = THERMAL_FPS * args.speed
     out = Path(args.out)
@@ -226,6 +243,8 @@ def parse_args(argv=None):
     p.add_argument("--speed", type=float, default=5.0, help="playback speed; output fps = 10 * speed")
     p.add_argument("--cmap", default="inferno")
     p.add_argument("--vlim", type=float, nargs=2, default=[15.0, 35.0], help="fixed thermal color limits (°C)")
+    p.add_argument("--smooth-sigma-sec", type=float, default=2.0,
+                   help="Gaussian sigma (s) for the mouse surface temperature trace; 0 = raw")
     p.add_argument("--data-label", default="", help="data version shown in the title, e.g. retrack_v3_2026-10")
     p.add_argument("--out", required=True)
     return p.parse_args(argv)
