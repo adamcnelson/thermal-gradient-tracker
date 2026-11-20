@@ -4,13 +4,13 @@ library(ggplot2)
 # DCZ vs Vehicle, one dot per experiment (session x lane) rather than one per mouse: the
 # spaghetti plots show within-mouse change, these show the repeated measures behind it.
 # No connecting lines; dots jittered and colored by mouse; mean ± SEM across experiments drawn
-# beside each cloud. DCZ left, Vehicle right. One figure per virus x outcome x nestlet tier,
+# beside each cloud. Vehicle left, DCZ right (as in the spaghetti plots). One figure per virus x outcome x nestlet tier,
 # same set as plot_spaghetti.R. Needs R/data.R and R/dcz_vehicle_units.R sourced.
 #
 # The SEM treats experiments as independent, which they aren't (3-4 per mouse) -- it describes
 # the spread of the dots, it is not an inferential error bar.
 
-.X_LEVELS <- c("DCZ", "Vehicle")
+.X_LEVELS <- c("Vehicle", "DCZ")
 
 .draw_all_experiments <- function(exp_means, colors, title, subtitle, ylabel, facet = NULL) {
   em <- exp_means |>

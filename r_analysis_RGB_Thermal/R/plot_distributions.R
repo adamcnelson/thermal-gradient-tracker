@@ -20,7 +20,8 @@ library(ggplot2)
   mouse_surface_temp_mean_c = "Dorsal surface temperature (°C)",
   warm_spot_temp_c = "Warm-spot temperature (°C)",
   tail_delta_t_c = "Tail ΔT (°C)",
-  velocity_smooth_px_s = "Velocity (px/s)"
+  velocity_smooth_px_s = "Velocity (px/s)",
+  mouse_floor_delta_c = "Mouse − floor ΔT (°C)"
 )
 
 .dist_base <- function(frames_df, outcome) {

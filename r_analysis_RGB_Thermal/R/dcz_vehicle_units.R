@@ -9,13 +9,14 @@ DCZ_VEHICLE_OUTCOME_LABELS <- c(
   mouse_surface_temp_mean_c = "Dorsal surface temperature (°C)",
   warm_spot_temp_c = "Warm-spot temperature (°C)",
   tail_delta_t_c = "Tail ΔT (°C)",
-  velocity_smooth_px_s = "Velocity (px/s)"
+  velocity_smooth_px_s = "Velocity (px/s)",
+  mouse_floor_delta_c = "Mouse − floor ΔT (°C)"
 )
 
 # Outcomes that also get a stationary + non-stationary combined ("all states") figure, with the
 # short name used in its filename/title. Velocity's all-states figure comes from the tracking
 # instead (tracking_activity.R), not from Stage 7 samples.
-ALL_STATES_OUTCOMES <- c(mouse_surface_temp_mean_c = "dorsal")
+ALL_STATES_OUTCOMES <- c(mouse_surface_temp_mean_c = "dorsal", mouse_floor_delta_c = "delta")
 
 STATE_LEVELS <- c("Stationary", "Non-stationary")
 

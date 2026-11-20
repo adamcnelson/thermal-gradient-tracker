@@ -32,7 +32,8 @@ TIME_CENTER_MIN <- 15
 .frame_outcome_labels <- c(
   mouse_surface_temp_mean_c = "Dorsal surface temp (°C)",
   warm_spot_temp_c = "Warm-spot temp (°C)",
-  tail_delta_t_c = "Tail ΔT (°C)"
+  tail_delta_t_c = "Tail ΔT (°C)",
+  mouse_floor_delta_c = "Mouse − floor ΔT (°C)"
 )
 
 .post_exp <- function(df, virus_val) {

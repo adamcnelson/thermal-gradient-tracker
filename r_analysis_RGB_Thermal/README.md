@@ -71,6 +71,8 @@ From `r_analysis_RGB_Thermal/` (this directory):
 
 ```r
 renv::restore()   # first time only — installs the locked package versions
+renv::repair()    # if packages show as "broken symlinks into the cache" (the shared cache in
+                  # ~/Library/Caches was cleaned; happened 2026-11)
 ```
 
 Then `DATA_VERSION=<version> scripts/run_all.sh` (whole sessions → `output/<version>/`, entry +
@@ -87,7 +89,10 @@ each is self-contained and sources `R/data.R` / `R/*.R` helpers as needed (set `
 | `scripts/04_distribution_plots.R` | 4.3 | Distributions per virus, DCZ vs Vehicle, split stationary/non-stationary, per outcome (16 figures: 4 outcomes incl. velocity × 2 viruses × 2 states). Plus velocity per virus, all states, from every tracking frame (2 figures). |
 | `scripts/05_bout_organization_plots.R` | 4.2.3 | Bouts per session and mean bout duration, DCZ vs Vehicle, per virus (2 figures). |
 | `scripts/06_timeseries_models.R` | 4.4 | LMM per outcome × virus (time × injection on per-session 1-min bin means; floor pref per bout) + GAMM difference-smooth check, incl. velocity (tracking 1-min bins) → `output/models/timeseries_{lmm,gamm}.csv` + 5 figures; per-session distance/velocity LMM → `activity_lmm.csv`. |
-| `scripts/07_all_experiments_plots.R` | — | Same figure set as 02, but one jittered dot per experiment (session × lane), colored by mouse, no connecting lines, DCZ left / Vehicle right, mean±SEM across experiments beside each cloud. `output/all_experiments/{full_dataset,with_nestlet,no_nestlet}/`. |
+| `scripts/07_all_experiments_plots.R` | — | Same figure set as 02, but one jittered dot per experiment (session × lane), colored by mouse, no connecting lines, Vehicle left / DCZ right (as everywhere), mean±SEM across experiments beside each cloud. `output/all_experiments/{full_dataset,with_nestlet,no_nestlet}/`. |
+| `scripts/08_dcz_vehicle_stats.R` | — | `lmer` per virus × nestlet tier × outcome behind 02 and 07 (`R/stats_dcz_vehicle.R`): `value ~ injection_type + stationary_type + (1 \| mouse_id)` on both states, `value ~ injection_type + (1 \| mouse_id)` per state and for whole-session outcomes. `statistics/spaghetti_stats/` = per-mouse values (the spaghetti points), `statistics/all_experiments_stats/` = per-session values (the dots); windowed run → `statistics/1750s_post_entry_stats/…`. Per folder: `<tier>/lmer_<virus>_<outcome>.csv`, `lmer_all_results.csv`, `lmer_injection_effects.csv` (DCZ − Vehicle rows only), `lmer_input_data.csv` (the exact rows fitted). |
+
+Interactive use in RStudio: `RSTUDIO_GUIDE.md`.
 
 All paired panels (4.2.2, 4.2.3) carry a paired t-test on per-mouse means (mice with both
 conditions), the same test as the Python pipeline's `paired_tests_dcz_vehicle.csv`.
@@ -184,6 +189,15 @@ conditions), the same test as the Python pipeline's `paired_tests_dcz_vehicle.cs
   saying so.
 - **all_experiments SEM** is across experiments treated as independent (3–4 per mouse), so it
   describes the dots' spread, not an inferential error bar.
+- **Mouse − floor delta** (2026-11-18, `mouse_floor_delta_c`, `data.R::add_mouse_floor_delta()`): per
+  Stage 7 sample, `mouse_surface_temp_mean_c − tracking_floor_temp_c` (dorsal temp minus the floor under
+  the mouse in the same frame, the same floor signal as the floor-preference figures). It is a regular
+  frame outcome, so every family draws it (timecourse, spaghetti, all_experiments, distributions,
+  craniotomy, models), plus a time-weighted `delta_all_states` figure like dorsal's.
+- **Timecourse state split** (2026-11-18): dorsal, delta and floor temperature also get
+  `timecourse_<outcome>_<virus>_{stationary,nonstationary}.png`. The floor split uses the per-frame
+  `tracking_floor_temp_c` (30 s bins), because the bout-level `timecourse_floor_preference_<virus>.png`
+  is stationary-only by construction (bouts are stationary time); that figure is kept unchanged.
 - **Mouse colors** are fixed per mouse ID (`mouse_colors()`), so a mouse keeps its color across
   tiers and figure families.
 

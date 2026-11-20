@@ -35,7 +35,7 @@ fi
 echo "=== data version ${DATA_VERSION} -> ${OUT}/ (inputs: ${OUT}/INPUTS.sha256)"
 
 SCRIPTS=(01_timecourse_plots 02_spaghetti_paired_reproduce 03_craniotomy_plots 04_distribution_plots
-         05_bout_organization_plots 06_timeseries_models 07_all_experiments_plots)
+         05_bout_organization_plots 06_timeseries_models 07_all_experiments_plots 08_dcz_vehicle_stats)
 
 for window in "" "$WINDOW"; do
   echo "=== window: ${window:-whole sessions}"

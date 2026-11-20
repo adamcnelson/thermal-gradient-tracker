@@ -36,8 +36,19 @@ TIMECOURSE_BIN_WIDTH_SEC <- 30
 .outcome_labels <- c(
   mouse_surface_temp_mean_c = "Dorsal surface temp (°C)",
   warm_spot_temp_c = "Warm-spot temp (°C)",
-  tail_delta_t_c = "Tail ΔT (°C)"
+  tail_delta_t_c = "Tail ΔT (°C)",
+  mouse_floor_delta_c = "Mouse − floor ΔT (°C)",
+  # Only drawn per state (TIMECOURSE_STATE_SPLITS): the floor temp under the mouse, per frame --
+  # the signal the bout-level floor preference averages, but also defined while moving.
+  tracking_floor_temp_c = "Floor temp under mouse (°C)"
 )
+
+# Outcomes also drawn as one figure per stationary state (*_<virus>_stationary.png /
+# *_<virus>_nonstationary.png), next to the all-samples figure. tracking_floor_temp_c has no
+# all-samples figure: the bout-level floor preference plot is its whole-experiment counterpart.
+TIMECOURSE_STATE_SPLITS <- c("mouse_surface_temp_mean_c", "mouse_floor_delta_c", "tracking_floor_temp_c")
+TIMECOURSE_ALL_SAMPLES <- c("mouse_surface_temp_mean_c", "warm_spot_temp_c", "tail_delta_t_c", "mouse_floor_delta_c")
+.TC_STATES <- c(stationary = TRUE, nonstationary = FALSE)
 
 # One figure: per-mouse thin traces + group mean +/- SEM ribbon, colored by
 # injection, for a single (virus, outcome) combination. Restricted to
@@ -45,10 +56,14 @@ TIMECOURSE_BIN_WIDTH_SEC <- 30
 # convention; since this corpus is all-Post already, that's the only
 # meaningful restriction available (excludes Saline/rehabituation, none of
 # which are present here anyway).
-plot_timecourse_one <- function(frames_df, virus_val, outcome, bin_width = TIMECOURSE_BIN_WIDTH_SEC) {
+# stationary = NULL: all samples; TRUE / FALSE: that state's samples only.
+plot_timecourse_one <- function(frames_df, virus_val, outcome, stationary = NULL,
+                                bin_width = TIMECOURSE_BIN_WIDTH_SEC) {
   df <- frames_df |>
-    filter(virus == virus_val, injection %in% c("DCZ", "Vehicle")) |>
-    filter_for_outcome(outcome) |>
+    filter(virus == virus_val, injection %in% c("DCZ", "Vehicle"))
+  df <- if (outcome %in% OUTCOME_COLS) filter_for_outcome(df, outcome) else filter(df, !is.na(.data[[outcome]]))
+  if (!is.null(stationary)) df <- df |> filter(.data$stationary == .env$stationary)
+  df <- df |>
     mutate(
       time_bin = floor(elapsed_time_thermal_sec / bin_width) * bin_width,
       mouse_id = as.character(mouse_id)
@@ -73,6 +88,7 @@ plot_timecourse_one <- function(frames_df, virus_val, outcome, bin_width = TIMEC
 
   ylabel <- .outcome_labels[[outcome]]
   if (is.null(ylabel)) ylabel <- outcome
+  state_label <- if (is.null(stationary)) "all samples" else if (stationary) "stationary samples only" else "non-stationary samples only"
 
   ggplot() +
     geom_line(
@@ -91,7 +107,7 @@ plot_timecourse_one <- function(frames_df, virus_val, outcome, bin_width = TIMEC
       linewidth = 1.1
     ) +
     labs(
-      title = sprintf("%s — %s", ylabel, virus_val),
+      title = sprintf("%s — %s — %s", ylabel, virus_val, state_label),
       subtitle = sprintf(
         "Per-mouse traces (thin) + group mean ± SEM (%ds bins); post-craniotomy only\n%s",
         bin_width, n_mice_label
@@ -194,7 +210,10 @@ build_timecourse_plots <- function(frames_df, bouts_df, output_dir, activity_bin
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
   viruses <- c("Gi", "Gq")
-  outcomes <- names(.outcome_labels)
+  save <- function(p, fname) {
+    if (is.null(p)) return(message("skip (no data): ", fname))
+    ggsave(file.path(output_dir, fname), p, width = 8, height = 5, dpi = 150)
+  }
 
   for (virus_val in viruses) {
     for (col in names(.ACTIVITY_TIMECOURSE)) {
@@ -202,14 +221,14 @@ build_timecourse_plots <- function(frames_df, bouts_df, output_dir, activity_bin
       if (!is.null(p)) ggsave(file.path(output_dir, sprintf("timecourse_%s_%s.png", .ACTIVITY_TIMECOURSE[[col]]$file, virus_val)),
                               p, width = 8, height = 5, dpi = 150)
     }
-    for (outcome in outcomes) {
-      p <- plot_timecourse_one(frames_df, virus_val, outcome)
-      if (is.null(p)) {
-        message(sprintf("skip (no data): %s / %s", outcome, virus_val))
-        next
-      }
-      fname <- sprintf("timecourse_%s_%s.png", outcome, virus_val)
-      ggsave(file.path(output_dir, fname), p, width = 8, height = 5, dpi = 150)
+    for (outcome in TIMECOURSE_ALL_SAMPLES) {
+      save(plot_timecourse_one(frames_df, virus_val, outcome), sprintf("timecourse_%s_%s.png", outcome, virus_val))
+    }
+    for (outcome in TIMECOURSE_STATE_SPLITS) for (st in names(.TC_STATES)) {
+      # Floor files keep the floor_preference prefix so they sort next to the bout-level figure.
+      stem <- if (outcome == "tracking_floor_temp_c") "floor_preference" else outcome
+      save(plot_timecourse_one(frames_df, virus_val, outcome, stationary = .TC_STATES[[st]]),
+           sprintf("timecourse_%s_%s_%s.png", stem, virus_val, st))
     }
 
     p_floor <- plot_floor_preference_timecourse(bouts_df, virus_val)

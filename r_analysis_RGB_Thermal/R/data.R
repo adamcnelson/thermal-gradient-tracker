@@ -186,7 +186,18 @@ load_frames <- function(with_craniotomy = TRUE) {
   # turns the LUT note into NA -- read it as text.
   df <- read_csv(FRAME_CSV, show_col_types = FALSE, col_types = cols(seq_name_warning = col_character()))
   if (with_craniotomy) df <- join_craniotomy(df)
-  join_nestlet(df) |> apply_window("elapsed_time_thermal_sec")
+  join_nestlet(df) |> add_mouse_floor_delta() |> apply_window("elapsed_time_thermal_sec")
+}
+
+# Mouse - floor delta, per sample: dorsal surface temp minus the floor temperature under/next to
+# the mouse in the same frame (tracking_floor_temp_c -- the same signal the floor-preference plots
+# use, see dcz_vehicle_units.R). Not Stage 7's floor_temp_mean_c (tail annulus).
+add_mouse_floor_delta <- function(df) {
+  if (!"tracking_floor_temp_c" %in% names(df)) {
+    warning("frame table has no tracking_floor_temp_c; mouse_floor_delta_c is all NA")
+    return(df |> mutate(mouse_floor_delta_c = NA_real_))
+  }
+  df |> mutate(mouse_floor_delta_c = mouse_surface_temp_mean_c - tracking_floor_temp_c)
 }
 
 # ── Bout-level data ──────────────────────────────────────────────────────────
@@ -233,8 +244,10 @@ load_bouts <- function(with_craniotomy = TRUE) {
 #   - velocity_smooth_px_s (frame level, attached from the re-track run by
 #     join_landmark_metadata.py --velocity-from) -- non-NA only; NaN where the
 #     tracking itself was QC-flagged.
+#   - mouse_floor_delta_c (frame level, add_mouse_floor_delta()) -- non-NA only: needs both the
+#     dorsal measurement and the tracker's floor temp in that frame.
 OUTCOME_COLS <- c("dorsal_mean_c", "mouse_surface_temp_mean_c", "warm_spot_temp_c", "tail_delta_t_c",
-                  "velocity_smooth_px_s")
+                  "velocity_smooth_px_s", "mouse_floor_delta_c")
 
 filter_for_outcome <- function(df, outcome) {
   stopifnot(outcome %in% OUTCOME_COLS)
