@@ -41,6 +41,12 @@ r_analysis/.Rhistory
 r_analysis/renv/library/
 r_analysis/renv/staging/
 r_analysis/renv/python/
+r_analysis_originalArchive/output/
+r_analysis_originalArchive/.Rhistory
+r_analysis_originalArchive/renv/library/
+r_analysis_originalArchive/renv/staging/
+r_analysis_originalArchive/renv/python/
+r_analysis/RESULTS_NOTES.md
 r_analysis_RGB_Thermal/output/
 r_analysis_RGB_Thermal/.Rhistory
 r_analysis_RGB_Thermal/renv/library/

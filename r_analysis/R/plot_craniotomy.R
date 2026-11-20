@@ -1,102 +1,115 @@
 library(dplyr)
 library(ggplot2)
 
-# Section 3.2.2 — craniotomy effect (new plot, not in the Python reference).
+# Section 4.2.2 — craniotomy effect: per-mouse Pre- vs Post-craniotomy, Gi+Gq combined, split
+# stationary / non-stationary (frame-level outcomes) plus bout-level floor preference.
 #
-# Gi and Gq combined (per the brief: "combining Gi and Gq animals together"),
-# split by rest bout (stationary) vs non-rest bout, x = pre- vs post-
-# craniotomy, y = temp / temp difference / velocity. Per-mouse paired means
-# connected pre -> post, group mean +/- SE overlaid as a black diamond — same
-# visual language as the 3.2.1 paired plots for consistency.
+# DESIGN (2026-10-08): in this corpus craniotomy is perfectly confounded with phase -- every
+# Pre-craniotomy session is habituation (Saline) and every Post-craniotomy session is
+# experimental (DCZ/Vehicle). The comparison used is therefore
+#     Pre  = habituation, Saline        vs        Post = experimental, Vehicle
+# -- both control injections, so DCZ is out of the comparison, but phase / experience / time
+# since habituation still differ with craniotomy. A difference here is "craniotomy + phase",
+# not craniotomy alone; every figure says so.
 #
-# Non-rest-bout data has to come from master_tracking_with_metadata.csv
-# (stationary == FALSE), not bout_table.csv, which by construction only has
-# already-stationary rows (open question C) — this function operates on
-# master_df, not the bout table.
-#
-# Post-craniotomy is restricted to injection %in% c("DCZ", "Vehicle"), which
-# also excludes any Saline "rehabituation" trials (open question B) — none
-# are present in this run, but the filter is written to hold if any ever are.
+# Second contrast (2026-10-13): Post = rehabituation, Saline (recovered sessions, 6 mice) --
+# the same injection on both sides, so only craniotomy + time/experience differ.
 
-.craniotomy_outcome_labels <- c(
-  mouse_surface_temp_mean = "Mouse surface temperature (°C)",
-  floor_temp_mean = "Floor temperature (°C)",
-  mouse_minus_floor_temp_mean = "Mouse − floor temperature (°C)",
-  velocity_smooth_px_s = "Velocity (px/s)"
+CRANIOTOMY_POST <- list(
+  Vehicle = list(label = "Post (experimental, Vehicle)", file_prefix = "craniotomy_",
+                 confound = "CONFOUNDED: craniotomy coincides with phase (Pre = habituation)"),
+  Saline  = list(label = "Post (rehabituation, Saline)", file_prefix = "craniotomy_saline_",
+                 confound = "Saline both sides; still CONFOUNDED with time/experience (Pre = habituation)")
 )
+CRANIOTOMY_PRE_LABEL <- "Pre (habituation, Saline)"
 
-.sem3 <- function(x) {
-  x <- x[!is.na(x)]
-  if (length(x) <= 1) return(0)
-  sd(x) / sqrt(length(x))
+.cranio_subset <- function(df, post_injection = "Vehicle") {
+  levels <- c(CRANIOTOMY_PRE_LABEL, CRANIOTOMY_POST[[post_injection]]$label)
+  df |>
+    filter(virus %in% c("Gi", "Gq"),
+           (craniotomy == "Pre-craniotomy" & injection == "Saline") |
+             (craniotomy == "Post" & injection == post_injection)) |>
+    mutate(cond = factor(ifelse(craniotomy == "Pre-craniotomy", levels[1], levels[2]), levels = levels))
 }
 
-plot_craniotomy_effect_one <- function(master_df, outcome) {
-  df <- master_df |>
-    filter(!is.na(craniotomy), !is.na(.data[[outcome]]), virus %in% c("Gi", "Gq")) |>
-    filter(craniotomy == "Pre-craniotomy" | injection %in% c("DCZ", "Vehicle")) |>
-    mutate(
-      stat_label = factor(
-        ifelse(stationary, "Stationary", "Non-stationary"),
-        levels = c("Stationary", "Non-stationary")
-      ),
-      mouse_id = as.character(mouse_id),
-      craniotomy = factor(craniotomy, levels = c("Pre-craniotomy", "Post")),
-      x_pos = ifelse(craniotomy == "Pre-craniotomy", 0, 1)
-    )
-
-  if (nrow(df) == 0) return(NULL)
-
-  mouse_means <- df |>
-    group_by(stat_label, craniotomy, x_pos, mouse_id) |>
+# state = NULL: one figure faceted by state; "Stationary" / "Non-stationary": that state only.
+plot_craniotomy_one <- function(frames_df, outcome, post_injection = "Vehicle", state = NULL) {
+  mm <- frames_df |>
+    .cranio_subset(post_injection) |>
+    filter_for_outcome(outcome) |>
+    mutate(stat_label = factor(ifelse(stationary, "Stationary", "Non-stationary"),
+                               levels = c("Stationary", "Non-stationary"))) |>
+    filter(is.null(state) | stat_label %in% state) |>
+    group_by(stat_label, cond, mouse_id) |>
     summarise(value = mean(.data[[outcome]], na.rm = TRUE), .groups = "drop")
-
-  group_summary <- mouse_means |>
-    group_by(stat_label, craniotomy, x_pos) |>
-    summarise(
-      mean_value = mean(value, na.rm = TRUE),
-      sem_value = .sem3(value),
-      .groups = "drop"
-    ) |>
-    mutate(x_offset = x_pos + 0.22)
-
-  ylabel <- .craniotomy_outcome_labels[[outcome]]
-  if (is.null(ylabel)) ylabel <- outcome
-
-  ggplot(mouse_means, aes(x = x_pos, y = value)) +
-    geom_line(aes(group = mouse_id, color = mouse_id), linewidth = 0.8, alpha = 0.5) +
-    geom_point(aes(color = mouse_id), size = 2.5, alpha = 0.9) +
-    geom_errorbar(
-      data = group_summary,
-      aes(x = x_offset, y = mean_value, ymin = mean_value - sem_value, ymax = mean_value + sem_value),
-      width = 0.06, color = "black", linewidth = 0.8, inherit.aes = FALSE
-    ) +
-    geom_point(
-      data = group_summary,
-      aes(x = x_offset, y = mean_value),
-      shape = 23, fill = "black", color = "black", size = 3, inherit.aes = FALSE
-    ) +
-    facet_wrap(~stat_label) +
-    scale_x_continuous(breaks = c(0, 1), labels = c("Pre-craniotomy", "Post"), limits = c(-0.4, 1.55)) +
-    labs(
-      title = ylabel,
-      subtitle = "Pre- vs post-craniotomy  |  Gi + Gq combined  |  post restricted to DCZ/Vehicle  |  per-mouse mean",
-      x = NULL, y = ylabel, color = "Mouse ID"
-    ) +
-    theme_minimal() +
-    theme(panel.spacing = unit(1, "lines"))
+  if (nrow(mm) == 0) return(NULL)
+  ylabel <- DCZ_VEHICLE_OUTCOME_LABELS[[outcome]]
+  plot_paired_generic(mm, facet_vars = "stat_label", facet_formula = if (is.null(state)) . ~ stat_label,
+                      title = paste(ylabel, if (!is.null(state)) paste("—", state), "— craniotomy effect"), ylabel = ylabel,
+                      subtitle = paste0("Gi+Gq combined  |  per-mouse mean\n", CRANIOTOMY_POST[[post_injection]]$confound))
 }
 
-build_craniotomy_effect_plots <- function(master_df, output_dir,
-                                           outcomes = names(.craniotomy_outcome_labels)) {
+# Stationary + non-stationary combined, time-weighted per session (dcz_vehicle_units.R), then
+# per-mouse mean of sessions.
+plot_craniotomy_all_states <- function(frames_df, bouts_df, outcome, post_injection = "Vehicle") {
+  lv <- c(CRANIOTOMY_PRE_LABEL, CRANIOTOMY_POST[[post_injection]]$label)
+  mm <- experiment_means_all_states(frames_df, bouts_df, outcome,
+                                    subset = function(d) .cranio_subset(d, post_injection)) |>
+    mutate(cond = factor(ifelse(craniotomy == "Pre-craniotomy", lv[1], lv[2]), levels = lv)) |>
+    group_by(cond, mouse_id) |>
+    summarise(value = mean(value), .groups = "drop")
+  if (nrow(mm) == 0) return(NULL)
+  ylabel <- DCZ_VEHICLE_OUTCOME_LABELS[[outcome]]
+  plot_paired_generic(mm, title = paste(ylabel, "— all states — craniotomy effect"), ylabel = ylabel,
+                      subtitle = paste0("Gi+Gq combined  |  stationary + non-stationary (time-weighted), per-mouse mean of sessions\n",
+                                        CRANIOTOMY_POST[[post_injection]]$confound))
+}
+
+plot_craniotomy_activity <- function(activity_lanes, col, post_injection = "Vehicle") {
+  spec <- ACTIVITY_OUTCOMES[[col]]
+  mm <- activity_lanes |>
+    .cranio_subset(post_injection) |>
+    group_by(cond, mouse_id) |>
+    summarise(value = mean(.data[[col]]), .groups = "drop")
+  if (nrow(mm) == 0) return(NULL)
+  plot_paired_generic(mm, title = paste(spec$title, "— craniotomy effect"), ylabel = spec$label,
+                      subtitle = paste0("Gi+Gq combined  |  per-mouse mean of sessions, tracking from arena entry\n",
+                                        CRANIOTOMY_POST[[post_injection]]$confound))
+}
+
+plot_craniotomy_floor <- function(bouts_df, post_injection = "Vehicle") {
+  mm <- bouts_df |>
+    .cranio_subset(post_injection) |>
+    filter(!is.na(mean_floor_temp_c)) |>
+    group_by(cond, mouse_id) |>
+    summarise(value = mean(mean_floor_temp_c, na.rm = TRUE), .groups = "drop")
+  if (nrow(mm) == 0) return(NULL)
+  plot_paired_generic(mm, title = "Floor temperature preference — craniotomy effect",
+                      ylabel = "Mean floor temp at bout (°C)",
+                      subtitle = paste0("Gi+Gq combined  |  per-mouse mean across bouts\n",
+                                        CRANIOTOMY_POST[[post_injection]]$confound))
+}
+
+build_craniotomy_plots <- function(frames_df, bouts_df, output_dir, activity_lanes,
+                                   outcomes = names(DCZ_VEHICLE_OUTCOME_LABELS), post_injection = "Vehicle") {
   dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-  for (outcome in outcomes) {
-    p <- plot_craniotomy_effect_one(master_df, outcome)
-    if (is.null(p)) {
-      message(sprintf("skip (no data): %s", outcome))
-      next
-    }
-    fname <- sprintf("craniotomy_effect_%s.png", outcome)
-    ggsave(file.path(output_dir, fname), p, width = 8, height = 5, dpi = 150)
+  prefix <- CRANIOTOMY_POST[[post_injection]]$file_prefix
+  for (outcome in outcomes) for (fig in state_figures(outcome)) {
+    p <- plot_craniotomy_one(frames_df, outcome, post_injection, fig$state)
+    if (is.null(p)) { message("skip (no data): ", outcome); next }
+    ggsave(file.path(output_dir, sprintf("%s%s%s.png", prefix, outcome, fig$suffix)), p,
+           width = if (is.null(fig$state)) 9 else 6.5, height = 5.5, dpi = 150)
   }
+  for (outcome in names(ALL_STATES_OUTCOMES)) {
+    p <- plot_craniotomy_all_states(frames_df, bouts_df, outcome, post_injection)
+    if (!is.null(p)) ggsave(file.path(output_dir, sprintf("%s%s_all_states.png", prefix, ALL_STATES_OUTCOMES[[outcome]])),
+                            p, width = 7.5, height = 5.5, dpi = 150)
+  }
+  for (col in names(ACTIVITY_OUTCOMES)) {
+    p <- plot_craniotomy_activity(activity_lanes, col, post_injection)
+    if (!is.null(p)) ggsave(file.path(output_dir, paste0(prefix, ACTIVITY_OUTCOMES[[col]]$file, ".png")), p,
+                            width = 6.5, height = 5.5, dpi = 150)
+  }
+  p <- plot_craniotomy_floor(bouts_df, post_injection)
+  if (!is.null(p)) ggsave(file.path(output_dir, paste0(prefix, "floor_preference.png")), p, width = 6.5, height = 5.5, dpi = 150)
 }

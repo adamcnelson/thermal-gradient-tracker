@@ -1,105 +1,93 @@
-# r_analysis — R/ggplot2 treatment-effect analysis
+# r_analysis — R/ggplot2 analysis of the thermal-tracking measurements
 
-A separate, R-based plotting layer on top of the Python tracking/bout-detection
-pipeline's outputs (`../src`, `../scripts`). This workstream only **reads**
-those outputs — it doesn't regenerate or modify anything under `trackingOutputs/`
-or `bouts/` at the repo root, and it doesn't touch the top-level `README.md`.
+The thermal-only counterpart of `../r_analysis_RGB_Thermal/`. It produces the same figures, with
+the same layouts and file names, and the same statistics, organized in the same folders. The
+difference is the temperature source: the thermal tracker's own per-frame mouse and floor ROIs
+(`master_tracking_with_metadata.csv`, `bout_table.csv`) instead of the RGB→thermal homography
+(Stage 7 landmark masters). The paper reports both. Run the same `DATA_VERSION` on both sides to
+compare them on identical sessions, lanes, mice and bouts.
 
-Full context and rationale: `../project_brief_v6.md`.
+The original thermal-tracking analysis (project_brief_v6, `mouse_surface_temp_mean` only, its own
+figure set) is kept unchanged in `../r_analysis_originalArchive/`.
 
 ## What it reads
 
-Raw data, one directory up from the repo root:
+One **data version** at a time (`R/data_versions.R`, `DATA_VERSION` env var; default
+`retrack_v3_2026-10`). These are the same SLURM runs as in `../r_analysis_RGB_Thermal/R/data_versions.R`:
 
-```
-../../SLURM_RESULTS/retrack_2026-10/retrack/   # re-tracked run, canonical since 2026-10-06
-                                     # (was results_fullrun_mgms2_2026-07-28/bouts/)
-  master_tracking_with_metadata.csv   # frame-level, one row per sampled frame
-  bout_table.csv                      # bout-level, one row per detected rest bout
-```
+| Input | Used for |
+|---|---|
+| `thermalFeatures/<run>/retrack/master_tracking_with_metadata.csv` | frame table (qc_flag == "ok", ~1 Hz), velocity, distance |
+| `thermalFeatures/<run>/retrack/bout_table.csv` | rest bouts (the same 1682 bouts Stage 7 measured in v3) |
+| Stage 7 session configs | **arena-entry times only**, so every lane starts at the same moment as in the RGB analysis |
+| `../metadata/LUT_CLEAN_July6.csv` | Craniotomy and Nestlet joins |
 
-Plus the metadata LUT already local to this repo, `../metadata/LUT_CLEAN_July6.csv`,
-used to join `Craniotomy` status (`Pre-craniotomy` / `Post`) into both tables —
-see `R/data.R`. That column isn't in `master_tracking_with_metadata.csv` yet
-(the Python join stage doesn't select it); this workstream joins it in on the R
-side using `(mouse_id, date)` parsed from `video_file`, rather than re-running
-the Python pipeline. Join coverage is 100% for this run (verified in
-`scripts/00_sanity_check.R`).
+`R/data.R::load_frames()` / `load_bouts()` reshape the tracker tables into the landmark masters'
+column names, so every `R/plot_*.R`, `R/model_timeseries.R` and `R/stats_dcz_vehicle.R` here is a
+copy of the RGB_Thermal file with only the outcome lists and labels changed:
 
-`master_tracking_with_metadata.csv` is filtered to `qc_flag == "ok"` everywhere
-in this workstream (invalid/no-data frames are dropped explicitly, never
-treated as zero).
+| Column used by the shared code | Thermal-tracking source |
+|---|---|
+| `mouse_surface_temp_mean_c` (frame) | `mouse_surface_temp_mean`: mean of the tracker's mouse ROI (circle on the thermal blob) |
+| `mouse_floor_delta_c` (frame) | `mouse_minus_floor_temp_mean` |
+| `tracking_floor_temp_c` (frame) | `floor_temp_mean`, identical to the RGB analysis |
+| `velocity_smooth_px_s`, `stationary` | identical to the RGB analysis |
+| `dorsal_mean_c`, `mean_floor_temp_c` (bout) | `mouse_surface_temp_mean_bout`, `floor_temp_mean_bout` |
 
-## What it produces
+## Differences from `r_analysis_RGB_Thermal`
 
-Figures under `output/` (git-ignored — regenerate via the scripts below rather
-than committing PNGs). Filenames match the section numbers in
-`project_brief_v6.md` section 3.
+- **Outcomes**: mouse surface temperature, mouse − floor ΔT, velocity, floor preference
+  (stationary and moving), distance, and bout organization. **Warm-spot temperature and tail ΔT
+  are absent**: they need RGB landmarks (posture, tail), so those figures and models don't exist here.
+- **File names are kept identical**, including `*_dorsal_all_states.png`, so the two output trees
+  match file for file and the Illustrator layouts can be relinked by swapping the folder. In these
+  figures the y label reads "Mouse surface temperature, thermal ROI", not "Dorsal".
+- **Sampling**: every valid tracking frame (1 Hz) instead of Stage 7's samples (every ~13 s in
+  bouts, 1 Hz while moving). `STATIONARY_BOUTS_ONLY = TRUE` (`R/data.R`) keeps Stage 7's state
+  definition: "Stationary" = frames inside a rest bout. Stationary stretches too short to be a
+  bout are dropped, as Stage 7 drops them. Set it to FALSE to keep every stationary frame
+  (the original r_analysis convention). Whole-session ("all states") values use the same time
+  weighting as the RGB side (`dcz_vehicle_units.R`).
+- **Window coverage** (`ANALYSIS_WINDOW_SEC`): a lane counts as covering the window by its thermal
+  recording, not its RGB video, so lanes with short RGB video can stay in here but drop out on the
+  RGB side.
+- **No per-sample registration QC**: the tracker ROI has no RGB→thermal registration step. Its QC
+  is the tracker's `qc_flag` (blob found, no jump, blob warmer than the floor). In v3, edge-resting
+  frames with a clipped ROI are kept (`mouse_roi_clipped`, 2,969 frames).
+
+Everything else (craniotomy contrasts, nestlet tiers, 1750 s window, LMM/GAMM models, `lmer`
+statistics, activity from tracking, INPUTS.sha256 guard) is the same code. See the design notes
+in `../r_analysis_RGB_Thermal/README.md`.
 
 ## How to run
 
 From `r_analysis/` (this directory):
 
 ```r
-renv::restore()   # first time only — installs the locked package versions
+renv::restore()   # first time only (renv.lock is the RGB_Thermal one)
 ```
 
-Then run scripts under `scripts/` in order; each is self-contained and sources
-`R/data.R` / `R/*.R` helpers as needed:
+Then run the whole analysis:
 
-| Script | Brief section | Produces |
-|---|---|---|
-| `scripts/00_sanity_check.R` | — | Verifies schema + Craniotomy join coverage against `project_brief_v6.md`; no figures. |
-| `scripts/01_timecourse_plots.R` | 3.1 | `output/timecourse/timecourse_{outcome}_{virus}_{pre\|post}.png` — 16 figures (4 outcomes × 2 viruses × pre/post-craniotomy). |
-| `scripts/02_spaghetti_paired_reproduce.R` | 3.2.1 | `output/spaghetti/paired_dcz_vehicle_{outcome}.png` — 4 figures, reproducing `src/treatment_plots.py::plot_dcz_vehicle_paired()` in ggplot2. |
-| `scripts/03_spaghetti_craniotomy_and_bouts.R` | 3.2.2, 3.2.3 | `output/spaghetti/craniotomy_effect_{outcome}.png` (4 figures) and `output/spaghetti/bout_{count,duration}_by_injection.png` (2 figures). |
-| `scripts/04_distribution_plots.R` | 3.3 | `output/distributions/dist_{outcome}_{virus}_{rest\|nonrest}.png` (12 figures) and `output/distributions/dist_velocity_smooth_px_s_{virus}.png` (2 figures, not split by rest state). |
+```bash
+DATA_VERSION=retrack_v3_2026-10 scripts/run_all.sh
+```
 
-## Design notes / decisions made along the way
+This writes whole sessions to `output/<version>/` and entry + 1750 s to
+`output/<version>/1750s_post_entry/`. You can also run scripts individually; set `DATA_VERSION`
+first, and `ANALYSIS_WINDOW_SEC` for the windowed run. `scripts/00_sanity_check.R` additionally
+checks that lanes, mouse IDs and bouts match the RGB+thermal masters of the same data version.
 
-- **Craniotomy join (open question A):** done on the R side (`R/data.R::join_craniotomy()`),
-  confirmed with Adam rather than extending the Python pipeline. Since
-  `master_tracking_with_metadata.csv` already carries `mouse_id` per row (from
-  the Python join stage), the R-side join only needs to extract the recording
-  date out of `video_file` and match on `(mouse_id, date)` against the LUT —
-  no need to re-derive `mouse_id` from the filename. 100% join coverage,
-  verified in `scripts/00_sanity_check.R`, and the resulting `craniotomy`
-  column reproduces the injection↔craniotomy mapping Adam confirmed in open
-  question B exactly (`Saline` ↔ `Pre-craniotomy`, `DCZ`/`Vehicle` ↔ `Post`).
-- **Rehabituation trials (open question B):** none are present in this run
-  (confirmed by the sanity check — `injection x craniotomy` has zero
-  Saline-and-Post rows). All post-craniotomy filtering restricts to
-  `injection %in% c("DCZ", "Vehicle")` rather than special-casing rehab
-  directly, which is deliberate: it produces the same result now and won't
-  silently misclassify a rehab session if one is ever tracked in a future run.
-- **`bout_table.csv` metadata join (open question C):** `R/data.R::load_bouts()`
-  builds a deduplicated `video_file -> {mouse_id, virus, injection, phase, craniotomy}`
-  lookup from the master table and left-joins it on; errors loudly (rather than
-  dropping rows) if any bout fails to match. Non-rest-bout data for the 3.2.2
-  craniotomy spaghetti plots comes from `master_tracking_with_metadata.csv`
-  (`stationary == FALSE`), not `bout_table.csv`, which by construction only
-  contains already-stationary rows.
-- **Time alignment (open question D):** `R/plot_timecourse.R` bins
-  `elapsed_time_sec` into 30-second intervals, takes each mouse's per-bin mean
-  first, then averages those per-mouse bin means across mice per injection —
-  so a mouse with more sampled frames in a bin doesn't dominate the group mean.
-  SEM is 0 when only one mouse contributes to a bin.
-- **3.2.2 (craniotomy effect) virus scope:** the brief says "combining Gi and
-  Gq animals together" — this excludes the one `virus == "none"` control mouse
-  (4549) present in this run, matching the Gi/Gq-only scope already used by
-  3.2.1's reproduction of the Python reference plots.
-- The 4 reference PNGs in `../bouts/analysis_plots/paired_dcz_vehicle_*.png`
-  are from an earlier, much smaller run (n≈101, single mouse per virus×injection
-  cell) — they were used to validate the plot *structure* (2×2 grid, per-mouse
-  connected lines, black mean±SE diamond), not to reconcile exact values against
-  this run's fuller 8-mouse dataset.
+| Script | Produces (under `output/<version>/`) |
+|---|---|
+| `00_sanity_check.R` | schema, joins, and the lane/mouse/bout cross-check against the RGB side; no figures |
+| `01_timecourse_plots.R` | `timecourse/`: surface temp, mouse − floor ΔT, floor and activity time courses per virus |
+| `02_spaghetti_paired_reproduce.R` | `spaghetti/{full_dataset,with_nestlet,no_nestlet}/`: per-mouse DCZ vs Vehicle |
+| `03_craniotomy_plots.R` | `craniotomy/`: Pre/Saline vs Post/Vehicle and vs Post/Saline (confounded with time) |
+| `04_distribution_plots.R` | `distributions/`: rest / non-rest histograms per virus, velocity all states |
+| `05_bout_organization_plots.R` | `bout_organization/`: bouts per session, bout duration |
+| `06_timeseries_models.R` | `models/`: LMM + GAMM per outcome × virus, activity LMM |
+| `07_all_experiments_plots.R` | `all_experiments/`: one dot per session × lane |
+| `08_dcz_vehicle_stats.R` | `statistics/{spaghetti_stats,all_experiments_stats}/`: `lmer` per virus × tier × outcome |
 
-## Status
-
-- [x] Project scaffold (renv, directory layout)
-- [x] Data loading + Craniotomy join (`R/data.R`), verified 100% join coverage
-- [x] 3.1 Time-course plots
-- [x] 3.2.1 Reproduce paired DCZ/Vehicle spaghetti plots
-- [x] 3.2.2 Craniotomy-effect spaghetti plots
-- [x] 3.2.3 Bout-organization effect plots
-- [x] 3.3 Distribution plots
+Interactive use in RStudio: `RSTUDIO_GUIDE.md`.

@@ -1,10 +1,15 @@
-# Section 3.2.1 — reproduce the 4 existing Python paired DCZ/Vehicle plots.
-# Run from r_analysis/.
+# Section 4.2.1 — paired DCZ/Vehicle spaghetti plots. Run from r_analysis/.
 source("R/data.R")
+source("R/dcz_vehicle_units.R")
+source("R/tracking_activity.R")
 source("R/plot_spaghetti.R")
 
-master <- load_master()
-build_dcz_vehicle_paired_plots(master, output_dir = "output/spaghetti")
+frames <- load_frames()
+bouts <- load_bouts()
+activity <- load_activity(frames)
 
-cat("Done. Figures written to r_analysis/output/spaghetti/\n")
-cat("Compare against ../bouts/analysis_plots/paired_dcz_vehicle_*.png\n")
+build_dcz_vehicle_paired_plots(frames, bouts, output_dir = file.path(output_root(), "spaghetti"), activity_lanes = activity$lanes)
+
+cat("Done. Figures written to", file.path(output_root(), "spaghetti"), "\n")
+cat("Compare against ../r_analysis_RGB_Thermal/output/<DATA_VERSION>/spaghetti/ ",
+    "(same figures, RGB-registered dorsal measurement).\n")
