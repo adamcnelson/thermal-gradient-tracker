@@ -16,6 +16,7 @@ library(lubridate)
 #   bouts: dorsal_mean_c / mean_floor_temp_c <- bout_table.csv's mouse / floor bout means
 # Warm-spot temperature and tail ΔT need RGB landmarks and do not exist here.
 source("R/data_versions.R")
+source("R/save_plot.R")
 TRACKING_CSVS <- DATA_INPUTS$tracking_csvs
 BOUT_CSVS <- DATA_INPUTS$bout_csvs
 

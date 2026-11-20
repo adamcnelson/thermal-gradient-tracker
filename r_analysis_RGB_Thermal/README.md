@@ -61,7 +61,8 @@ name.
 ## What it produces
 
 Figures under `output/<DATA_VERSION>/` (git-ignored — regenerate via the scripts below
-rather than committing PNGs). Each version folder has:
+rather than committing PNGs). Every figure is written twice: `.png` and a vector `.pdf` (macOS quartz device, editable text)
+for the Illustrator layouts — `R/save_plot.R`; `SAVE_FORMATS=pdf` adds PDFs to an existing tree without rewriting PNGs. Each version folder has:
 - `INPUTS.sha256`: checksums of every input. `run_all.sh` stops if the inputs no longer match.
 - `SOURCES.md`: which SLURM jobs produced the inputs.
 

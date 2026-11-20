@@ -75,7 +75,8 @@ DATA_VERSION=retrack_v3_2026-10 scripts/run_all.sh
 
 This writes whole sessions to `output/<version>/` and entry + 1750 s to
 `output/<version>/1750s_post_entry/`. You can also run scripts individually; set `DATA_VERSION`
-first, and `ANALYSIS_WINDOW_SEC` for the windowed run. `scripts/00_sanity_check.R` additionally
+first, and `ANALYSIS_WINDOW_SEC` for the windowed run. Every figure is written as `.png` and vector `.pdf`
+(`R/save_plot.R`, same as RGB_Thermal). `scripts/00_sanity_check.R` additionally
 checks that lanes, mouse IDs and bouts match the RGB+thermal masters of the same data version.
 
 | Script | Produces (under `output/<version>/`) |

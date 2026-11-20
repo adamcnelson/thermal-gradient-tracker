@@ -9,6 +9,7 @@ library(lubridate)
 # unlike the legacy pipeline's per-file tracking CSVs that r_analysis/ has to join itself. No
 # video_file -> lookup join needed here at all.
 source("R/data_versions.R")
+source("R/save_plot.R")
 LANDMARK_DIR <- DATA_INPUTS$landmark_dir
 BOUT_CSV <- file.path(LANDMARK_DIR, "master_landmarks_with_metadata_bout.csv")
 FRAME_CSV <- file.path(LANDMARK_DIR, "master_landmarks_with_metadata_frame.csv")
