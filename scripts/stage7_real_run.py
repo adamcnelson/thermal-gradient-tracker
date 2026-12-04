@@ -537,6 +537,10 @@ def process_session(name, cfg, output_dir, shadow_free=False):
     thermal_idx_wanted = sorted({int(round(t * THERMAL_FPS)) for _, t, _ in sample_plan})
     idx_set = set(thermal_idx_wanted)
     planck = read_planck_constants(cfg["thermal_seq"])
+    if planck is None:
+        # The linear fallback is off by ~10x here; it once ran a whole SLURM job silently.
+        raise RuntimeError(f"No Planck constants for {cfg['thermal_seq']} (exiftool missing?); "
+                           "refusing the linear raw->Celsius fallback")
     thermal_frames = {}
     reader = SeqReader(cfg["thermal_seq"])
     t0 = time.time()

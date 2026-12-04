@@ -64,7 +64,9 @@ mkdir -p "${REPO_DIR}/logs" "${RUN_DIR}/stage7/logs" "${RUN_DIR}/stage7/landmark
 
 module load gcc/14.2.0
 module load python/3.12.0
+export PATH="${REPO_DIR}/vendor/Image-ExifTool-13.59:${PATH}"
 source "${REPO_DIR}/.venv/bin/activate"
+command -v exiftool >/dev/null || { echo "FATAL: exiftool not on PATH (temperatures would be wrong)" >&2; exit 1; }
 
 # Snapshot the config this run used, and how it was run.
 cp "${BASE_CONFIG}" "${STAGE7_CONFIG}"
