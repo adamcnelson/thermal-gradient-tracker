@@ -90,6 +90,24 @@ def segment_mouse_rgb(
     return best_mask
 
 
+def shadow_free_mask(
+    mask: np.ndarray,
+    frame: np.ndarray,
+    background_model: RgbBackgroundModel,
+    max_ratio: float = 0.2,
+) -> np.ndarray:
+    """
+    The part of `mask` dark enough to be the (black) mouse rather than its shadow.
+
+    segment_mouse_rgb() thresholds |frame - background|, so the soft gray shadow around the
+    mouse passes as foreground. In frame/background ratio, the body sits near 0.05 and
+    shadow/penumbra around 0.3-0.65 (measured 2026-12-03, shrinkTest/README.md); pixels at or
+    above `max_ratio` are dropped.
+    """
+    ratio = frame.astype(np.float32) / np.maximum(background_model.background, 1.0)
+    return mask & (ratio < max_ratio)
+
+
 def is_plausible_mouse_blob(
     mask: np.ndarray,
     min_area: int,

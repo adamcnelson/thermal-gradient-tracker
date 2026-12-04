@@ -22,6 +22,7 @@ from src.landmarks.rgb_landmarks import (
     prune_short_skeleton_branches,
     find_tail_appendage,
     segment_mouse_rgb,
+    shadow_free_mask,
     width_profile,
 )
 from tests.fixtures.synth_mouse_mask import make_synthetic_mouse_mask
@@ -350,3 +351,40 @@ class TestFindTailBase:
     def test_short_path_raises(self):
         with pytest.raises(ValueError):
             find_tail_base([(0, 0), (0, 1)], np.array([5.0, 5.0]))
+
+
+class TestShadowFreeMask:
+    """Black mouse (dark), gray shadow (mid), white floor: only the mouse survives."""
+
+    def _scene(self):
+        bg = np.full((40, 60), 200, dtype=np.uint8)
+        frame = bg.copy()
+        frame[10:30, 10:30] = 100  # shadow, ratio 0.5
+        frame[14:26, 14:26] = 10   # mouse body, ratio 0.05
+        mask = np.zeros_like(bg, dtype=bool)
+        mask[10:30, 10:30] = True  # segmentation took mouse + shadow
+        return mask, frame, RgbBackgroundModel.build([bg])
+
+    def test_drops_shadow_keeps_body(self):
+        mask, frame, bg_model = self._scene()
+        out = shadow_free_mask(mask, frame, bg_model)
+        expected = np.zeros_like(mask)
+        expected[14:26, 14:26] = True
+        assert np.array_equal(out, expected)
+
+    def test_never_adds_pixels_outside_mask(self):
+        mask, frame, bg_model = self._scene()
+        frame[0:5, 0:5] = 0  # dark pixels outside the mask
+        out = shadow_free_mask(mask, frame, bg_model)
+        assert not np.any(out & ~mask)
+
+    def test_threshold_is_respected(self):
+        mask, frame, bg_model = self._scene()
+        assert shadow_free_mask(mask, frame, bg_model, max_ratio=0.6).sum() == mask.sum()
+        assert shadow_free_mask(mask, frame, bg_model, max_ratio=0.01).sum() == 0
+
+    def test_zero_background_does_not_divide_by_zero(self):
+        mask, frame, _ = self._scene()
+        bg_model = RgbBackgroundModel.build([np.zeros_like(frame)])
+        out = shadow_free_mask(mask, frame, bg_model)
+        assert out.dtype == bool and not np.any(out & ~mask)

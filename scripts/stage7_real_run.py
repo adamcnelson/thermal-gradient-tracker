@@ -23,6 +23,7 @@ from src.landmarks.rgb_landmarks import (
     RgbBackgroundModel,
     segment_mouse_rgb,
     extract_mouse_detection,
+    shadow_free_mask,
 )
 from src.landmarks.registration import apply_homography
 from src.landmarks.video_io import SequentialFrameReader
@@ -80,6 +81,13 @@ DORSAL_STRICT_SIGMA = 6.0  # stricter segmentation threshold used ONLY for the d
                             # boundary (see the real, measured rationale next to its use below);
                             # posture classification and tail-finding keep the default (looser)
                             # threshold to avoid regressing find_tail_appendage()'s yield.
+SHADOW_MAX_RATIO = 0.2  # --shadow-free-registration only: RGB pixels with frame/background
+                        # ratio >= this are shadow, not mouse (body ~0.05, shadow 0.3-0.65).
+SHADOW_FREE_MIN_PX = 20  # below this many shadow-free pixels, fall back to the full mask.
+                          # Both from the 2026-12-03 test (shrinkTest/README.md): the shadow
+                          # inside the RGB mask shifted the centroid registration onto the floor;
+                          # registering/measuring on the shadow-free part cut moving dips 352->127
+                          # and spikes 370->198 and halved jitter (Test_4/7, 4 lanes).
 MAX_PRUNE_PX = 10  # tolerate short spurious skeleton branches (segmentation noise) before
                     # the simple-path check; see prune_short_skeleton_branches() docstring.
                     # Real measured effect (2026-08-26): Test_3 +1, Test_4 +3, Test_7 +0
@@ -296,6 +304,7 @@ def local_edge_refine(thermal_celsius, warped_mask, search_px=LOCAL_EDGE_REFINE_
 def measure_one_sample(
     *, bout_index, thermal_t, stationary, thermal_frames, sync_result, rgb_reader, rgb_fps, total_rgb,
     split_row, track, bg_model, H, thermal_native_lookup, homography_rmse, session_label,
+    shadow_free=False,
 ):
     """
     One sample's full segment -> register -> measure -> gate pipeline, shared by both the
@@ -358,21 +367,33 @@ def measure_one_sample(
         rec["posture"] = posture
         return rec, None
 
+    # --shadow-free-registration: register on the shadow-free part of the mask (see
+    # SHADOW_MAX_RATIO); off, reg_mask is the full mask and this is the original path.
+    reg_mask = mask
+    shadow_free_fallback = False
+    if shadow_free:
+        sf = shadow_free_mask(mask, crop, bg_model, SHADOW_MAX_RATIO)
+        if sf.sum() >= SHADOW_FREE_MIN_PX:
+            reg_mask = sf
+        else:
+            shadow_free_fallback = True
+
     thermal_native_xy = thermal_native_lookup(thermal_t)
-    H_sample, correction = registration_correction_homography(H, mask, thermal_celsius.shape, thermal_native_xy)
+    H_sample, correction = registration_correction_homography(H, reg_mask, thermal_celsius.shape, thermal_native_xy)
     correction_px = float(np.hypot(*correction)) if correction is not None else None
     rec["registration_correction_px"] = correction_px
     rec["registration_low_confidence"] = bool(
         correction_px is not None and correction_px > REGISTRATION_LOW_CONFIDENCE_PX)
 
-    warped_animal = warp_mask_to_thermal(mask, H_sample, thermal_celsius.shape)
+    warped_reg = warp_mask_to_thermal(reg_mask, H_sample, thermal_celsius.shape)
 
-    edge_dx, edge_dy, edge_improved, _, _ = local_edge_refine(thermal_celsius, warped_animal)
+    edge_dx, edge_dy, edge_improved, _, _ = local_edge_refine(thermal_celsius, warped_reg)
     rec["local_edge_refined"] = edge_improved
     if edge_improved:
         T_edge = np.array([[1, 0, edge_dx], [0, 1, edge_dy], [0, 0, 1]], dtype=np.float64)
         H_sample = T_edge @ H_sample
-        warped_animal = warp_mask_to_thermal(mask, H_sample, thermal_celsius.shape)
+    # Whole animal (tail included) for the tail floor-annulus exclusion, as before.
+    warped_animal = warp_mask_to_thermal(mask, H_sample, thermal_celsius.shape)
 
     if posture == "extended":
         anterior = anterior_region_mask(dorsal_mask_source, lm.path_nose_to_tail[: lm.tail_base_index + 1])
@@ -399,6 +420,12 @@ def measure_one_sample(
         animal_mask_thermal=warped_animal,
     )
 
+    if shadow_free:
+        dorsal_core = shadow_free_mask(dorsal, crop, bg_model, SHADOW_MAX_RATIO)
+        if dorsal_core.sum() >= SHADOW_FREE_MIN_PX:
+            dorsal = dorsal_core
+        else:
+            shadow_free_fallback = True
     warped_dorsal = warp_mask_to_thermal(dorsal, H_sample, thermal_celsius.shape)
     dorsal_meas = dorsal_surface_temperature(thermal_celsius, warped_dorsal)
 
@@ -451,10 +478,14 @@ def measure_one_sample(
         registration_low_confidence=rec["registration_low_confidence"],
         local_edge_refined=rec["local_edge_refined"],
     )
+    if shadow_free:
+        # Only with the flag, so default-mode frame_output.csv keeps its exact columns.
+        rec["shadow_free_fallback"] = shadow_free_fallback
+        frame_row.shadow_free_fallback = shadow_free_fallback
     return rec, frame_row
 
 
-def process_session(name, cfg, output_dir):
+def process_session(name, cfg, output_dir, shadow_free=False):
     t_start = time.time()
     print(f"\n=== {name} ===", flush=True)
 
@@ -554,6 +585,7 @@ def process_session(name, cfg, output_dir):
             rgb_fps=rgb_fps, total_rgb=total_rgb, split_row=split_row, track=cfg["track"],
             bg_model=bg_model, H=H, thermal_native_lookup=thermal_native_lookup,
             homography_rmse=homography_rmse, session_label=cfg["session_label"],
+            shadow_free=shadow_free,
         )
     rgb_reader.release()
     per_sample = [rec for rec, _ in results]
@@ -576,6 +608,9 @@ def process_session(name, cfg, output_dir):
         print(f"registration correction applied: {n_corrected} samples, "
               f"magnitude median={np.median(arr):.1f}px mean={arr.mean():.1f}px max={arr.max():.1f}px", flush=True)
     print(f"local edge refinement applied: {n_edge_refined}/{len(per_sample)} samples", flush=True)
+    if shadow_free:
+        n_sf_fallback = sum(1 for r in per_sample if r.get("shadow_free_fallback"))
+        print(f"shadow-free registration ON: fell back to the full mask in {n_sf_fallback} samples", flush=True)
 
     # ---- aggregate per bout ----
     samples_df = pd.DataFrame(per_sample)
@@ -702,6 +737,8 @@ def process_session(name, cfg, output_dir):
             "n_bouts_qc_valid": int(bout_df["qc_valid"].sum()),
             "n_bouts_with_dorsal": int(bout_df["dorsal_mean_c"].notna().sum()),
             "posture_breakdown": dict(posture_counts),
+            **({"shadow_free_registration": True, "shadow_max_ratio": SHADOW_MAX_RATIO,
+                "n_shadow_free_fallback": n_sf_fallback} if shadow_free else {}),
         }, f, indent=2)
 
     print(f"\n--- {name} bout table (n={len(bout_df)}) ---")
@@ -746,6 +783,11 @@ if __name__ == "__main__":
                          help="Where bout/frame/qc_report outputs are written (MedicineBow "
                               "storage only when run via SLURM -- see slurm/run_thermal_"
                               "gradient.sbatch's STORAGE MODEL note).")
+    parser.add_argument("--shadow-free-registration", action="store_true",
+                         help="Register and measure dorsal on the shadow-free part of the RGB "
+                              "mask (frame/background ratio < SHADOW_MAX_RATIO). Off by default: "
+                              "outputs are then unchanged. Changes dorsal values (~+0.9 C), so a "
+                              "run with it needs its own data version.")
     args = parser.parse_args()
 
     sessions = load_sessions(
@@ -758,6 +800,7 @@ if __name__ == "__main__":
 
     results = {}
     for name in session_names:
-        results[name] = process_session(name, sessions[name], args.output_dir)
+        results[name] = process_session(name, sessions[name], args.output_dir,
+                                        shadow_free=args.shadow_free_registration)
 
     print("\n=== DONE ===")

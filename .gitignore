@@ -53,3 +53,8 @@ r_analysis_RGB_Thermal/renv/library/
 r_analysis_RGB_Thermal/renv/staging/
 r_analysis_RGB_Thermal/renv/python/
 r_analysis_RGB_Thermal/RESULTS_NOTES.md
+
+# shrinkTest/ (dorsal partial-volume study): regenerable bulk outputs
+shrinkTest/shadow/npz/
+shrinkTest/_stage7_scratch*/
+shrinkTest/shadow/qc_core*/

@@ -1,0 +1,38 @@
+== core<0.2
+prod reproduction: median |t_prod_check - t_prod| = 0.000C
+             n  pen_frac  core_minus_pen  rgb_shadow_offset_px  rereg_shift_px  absdev_prod  absdev_excl  absdev_excl_rereg  absdev_noedge  absdev_shadowfree_noedge  pen_floorlike_median
+cls                                                                                                                                                                                       
+big_dip     71      0.34            1.59                 15.55            4.13         5.16         4.76               4.04           5.09                      4.04                  0.40
+big_spike  156      0.31           -0.17                 11.20           18.37         6.06         5.72               3.36           3.70                      3.36                  0.31
+normal     240      0.29            1.52                 12.38            2.68         0.31         0.66               1.12           0.35                      1.12                  0.37
+
+median |variant - tracker ROI| (C), and implied floor fraction (variant - tracker)/(ring - tracker):
+             prod               excl            excl_rereg             noedge            shadowfree_noedge           
+          abs_err floor_frac abs_err floor_frac    abs_err floor_frac abs_err floor_frac           abs_err floor_frac
+cls                                                                                                                  
+big_dip      2.15       0.31    1.24       0.17       0.65       0.08    1.73       0.31              0.65       0.07
+big_spike    6.23       1.15    6.27       1.12       0.94       0.12    1.96       0.26              0.94       0.12
+normal       1.36       0.21    0.79       0.11       0.46       0.06    1.37       0.21              0.46       0.06
+excl: big events brought within 2C of baseline: 0.05 (prod 0.00); normal median shift +0.33C
+excl_rereg: big events brought within 2C of baseline: 0.30 (prod 0.00); normal median shift +0.70C
+noedge: big events brought within 2C of baseline: 0.22 (prod 0.00); normal median shift +0.00C
+shadowfree_noedge: big events brought within 2C of baseline: 0.30 (prod 0.00); normal median shift +0.70C
+== core<0.3
+prod reproduction: median |t_prod_check - t_prod| = 0.000C
+             n  pen_frac  core_minus_pen  rgb_shadow_offset_px  rereg_shift_px  absdev_prod  absdev_excl  absdev_excl_rereg  absdev_noedge  absdev_shadowfree_noedge  pen_floorlike_median
+cls                                                                                                                                                                                       
+big_dip     71      0.23            1.77                 15.36            3.92         5.16         4.90               4.14           5.09                      4.14                  0.45
+big_spike  156      0.21           -0.13                 10.22           15.64         6.06         5.80               3.55           3.70                      3.29                  0.30
+normal     240      0.18            1.52                 11.42            2.47         0.31         0.53               0.81           0.35                      0.89                  0.41
+
+median |variant - tracker ROI| (C), and implied floor fraction (variant - tracker)/(ring - tracker):
+             prod               excl            excl_rereg             noedge            shadowfree_noedge           
+          abs_err floor_frac abs_err floor_frac    abs_err floor_frac abs_err floor_frac           abs_err floor_frac
+cls                                                                                                                  
+big_dip      2.15       0.31    1.42       0.19       0.78       0.11    1.73       0.31              0.79       0.11
+big_spike    6.23       1.15    6.14       1.11       1.29       0.16    1.96       0.26              1.24       0.16
+normal       1.36       0.21    0.98       0.14       0.64       0.09    1.37       0.21              0.63       0.09
+excl: big events brought within 2C of baseline: 0.04 (prod 0.00); normal median shift +0.19C
+excl_rereg: big events brought within 2C of baseline: 0.29 (prod 0.00); normal median shift +0.55C
+noedge: big events brought within 2C of baseline: 0.22 (prod 0.00); normal median shift +0.00C
+shadowfree_noedge: big events brought within 2C of baseline: 0.29 (prod 0.00); normal median shift +0.56C

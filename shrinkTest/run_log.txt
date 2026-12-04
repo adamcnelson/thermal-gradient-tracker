@@ -1,0 +1,237 @@
+
+=== Test_3 ===
+pre-entry filter: entry_time=34.38s thermal-clock, dropped 0/21 bouts
+bouts with valid frames: 21 planned samples: 63
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 614
+thermal pass: 676/676 frames read in 0.6s
+split_row=728 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 677 samples (63 stationary + 614 non-stationary) in 475.2s (616 succeeded)
+failure reasons: {'curled posture, no tail found': 49, 'ambiguous posture, no tail found': 12}
+posture breakdown (all attempted samples): {'curled': 337, 'ambiguous': 275, 'extended': 65}
+registration correction applied: 616 samples, magnitude median=12.4px mean=12.6px max=24.6px
+local edge refinement applied: 610/677 samples
+
+--- Test_3 bout table (n=21) ---
+    bout_id gradient_zone  dorsal_mean_c  gt_mouse_surface_temp_mean_bout  dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           hot      32.945528                        31.523776           1.421752                          2      True                False
+1         1           mid      29.416952                        30.534725          -1.117773                          3      True                False
+2         2           mid            NaN                        29.898842                NaN                          0     False                False
+3         3           mid      32.111487                        30.535823           1.575664                          3      True                False
+4         4           mid      27.967614                        29.189390          -1.221776                          3      True                False
+5         5           mid      28.640282                        30.171756          -1.531474                          3      True                False
+6         6          cool      26.401922                        30.044204          -3.642282                          2      True                False
+7         7           mid      28.023942                        30.258278          -2.234336                          3      True                False
+8         8           mid      28.602975                        30.293679          -1.690704                          3      True                False
+9         9           mid      28.264291                        30.086360          -1.822068                          3      True                False
+10       10           mid      28.091017                        29.910723          -1.819706                          2      True                False
+11       11           mid      28.059470                        30.378340          -2.318870                          3      True                False
+12       12           mid      28.563724                        30.202257          -1.638533                          2      True                False
+13       13           mid      27.770079                        30.051752          -2.281672                          3      True                False
+14       14           mid      27.963297                        29.986686          -2.023389                          3      True                False
+15       15           mid      27.459906                        30.249729          -2.789823                          3      True                False
+16       16           mid      27.984543                        30.029980          -2.045437                          3      True                False
+17       17          cool      28.440132                        29.870120          -1.429988                          2      True                False
+18       18           mid      28.682920                        30.220055          -1.537135                          1      True                False
+19       19          cool      27.896236                        30.068936          -2.172700                          3      True                False
+20       20           mid      27.835249                        29.962812          -2.127563                          2      True                False
+
+qc_valid yield by zone: {'cool': 1.0, 'hot': 1.0, 'mid': 0.9411764705882353}
+raw dorsal-measurement yield by zone: {'cool': 1.0, 'hot': 1.0, 'mid': 0.9411764705882353}
+dorsal_mean_c vs ground truth: mean diff=-1.62C, mean |diff|=1.92C, n=20
+session wall time: 483.3s
+[shrink] Test_3: 616 samples written
+
+=== Test_3_Back ===
+pre-entry filter: entry_time=38.73s thermal-clock, dropped 0/11 bouts
+bouts with valid frames: 11 planned samples: 33
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 987
+thermal pass: 1019/1019 frames read in 0.8s
+split_row=728 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 1020 samples (33 stationary + 987 non-stationary) in 694.0s (993 succeeded)
+failure reasons: {'rejected as debris-scale': 7, 'curled posture, no tail found': 18, 'ambiguous posture, no tail found': 1, 'no mouse blob segmented': 1}
+posture breakdown (all attempted samples): {'curled': 603, 'ambiguous': 381, 'extended': 28}
+registration correction applied: 993 samples, magnitude median=9.8px mean=10.8px max=228.5px
+local edge refinement applied: 762/1020 samples
+
+--- Test_3_Back bout table (n=11) ---
+    bout_id gradient_zone  dorsal_mean_c  gt_mouse_surface_temp_mean_bout  dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0          cool      26.280806                        29.172387          -2.891582                          3      True                False
+1         1           mid      26.862809                        29.895122          -3.032312                          3      True                False
+2         2           mid      27.819239                        29.379526          -1.560287                          3      True                False
+3         3           mid      26.928822                        29.470804          -2.541982                          3      True                False
+4         4           mid      27.091270                        29.386461          -2.295191                          3      True                False
+5         5           mid      27.459312                        29.814817          -2.355505                          3     False                False
+6         6           mid      26.341674                        29.799541          -3.457868                          3     False                False
+7         7          cool      27.064088                        29.157781          -2.093694                          3      True                False
+8         8           mid      26.263304                        29.433627          -3.170323                          3      True                False
+9         9           mid      27.379870                        29.213835          -1.833965                          3      True                False
+10       10           mid      26.173697                        29.274522          -3.100825                          3      True                False
+
+qc_valid yield by zone: {'cool': 1.0, 'mid': 0.7777777777777778}
+raw dorsal-measurement yield by zone: {'cool': 1.0, 'mid': 1.0}
+dorsal_mean_c vs ground truth: mean diff=-2.58C, mean |diff|=2.58C, n=11
+session wall time: 702.7s
+[shrink] Test_3_Back: 993 samples written
+
+=== Test_4 ===
+pre-entry filter: entry_time=76.91s thermal-clock, dropped 0/20 bouts
+bouts with valid frames: 20 planned samples: 60
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 228
+thermal pass: 288/288 frames read in 0.6s
+split_row=725 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 288 samples (60 stationary + 228 non-stationary) in 249.7s (269 succeeded)
+failure reasons: {'ambiguous posture, no tail found': 10, 'curled posture, no tail found': 9}
+posture breakdown (all attempted samples): {'ambiguous': 110, 'extended': 94, 'curled': 84}
+registration correction applied: 269 samples, magnitude median=5.4px mean=6.3px max=47.7px
+local edge refinement applied: 34/288 samples
+
+--- Test_4 bout table (n=20) ---
+    bout_id gradient_zone  dorsal_mean_c  gt_mouse_surface_temp_mean_bout  dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0          cool      25.020591                        27.921418          -2.900827                          3      True                False
+1         1          cool      24.788253                        27.046526          -2.258273                          3      True                False
+2         2          cool      25.489611                        26.545429          -1.055818                          3      True                False
+3         3           mid      26.860653                        27.225734          -0.365082                          3      True                False
+4         4          cool      26.434505                        26.027518           0.406988                          3      True                False
+5         5           mid      26.805771                        27.892847          -1.087076                          3      True                False
+6         6           mid      26.630719                        27.586286          -0.955567                          3      True                False
+7         7           mid      26.444413                        26.593814          -0.149401                          3      True                False
+8         8           mid      27.090008                        27.616746          -0.526737                          3      True                False
+9         9           mid      27.067617                        27.685831          -0.618214                          3      True                False
+10       10           mid      27.893448                        27.306641           0.586807                          3     False                False
+11       11           mid      26.652700                        26.965029          -0.312328                          3      True                False
+12       12           mid      26.643635                        27.077269          -0.433634                          3      True                False
+13       13           mid      26.410128                        27.042522          -0.632393                          3      True                False
+14       14          cool      26.051159                        26.721381          -0.670222                          3      True                False
+15       15          cool      26.266732                        26.338561          -0.071829                          3      True                False
+16       16           mid      26.744740                        27.471852          -0.727112                          3      True                False
+17       17           mid      27.444895                        28.027168          -0.582272                          3      True                False
+18       18           mid      27.773425                        28.384461          -0.611036                          3      True                False
+19       19           mid      28.063194                        28.827407          -0.764213                          3      True                False
+
+qc_valid yield by zone: {'cool': 1.0, 'mid': 0.9285714285714286}
+raw dorsal-measurement yield by zone: {'cool': 1.0, 'mid': 1.0}
+dorsal_mean_c vs ground truth: mean diff=-0.69C, mean |diff|=0.79C, n=20
+session wall time: 257.5s
+[shrink] Test_4: 269 samples written
+
+=== Test_4_Back ===
+pre-entry filter: entry_time=81.68s thermal-clock, dropped 0/21 bouts
+bouts with valid frames: 21 planned samples: 63
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 591
+thermal pass: 653/653 frames read in 0.6s
+split_row=725 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 654 samples (63 stationary + 591 non-stationary) in 558.2s (635 succeeded)
+failure reasons: {'ambiguous posture, no tail found': 5, 'curled posture, no tail found': 12, 'no mouse blob segmented': 2}
+posture breakdown (all attempted samples): {'curled': 336, 'ambiguous': 310, 'extended': 6}
+registration correction applied: 635 samples, magnitude median=3.4px mean=4.2px max=55.6px
+local edge refinement applied: 107/654 samples
+
+--- Test_4_Back bout table (n=21) ---
+    bout_id gradient_zone  dorsal_mean_c  gt_mouse_surface_temp_mean_bout  dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           hot      33.401449                        31.281530           2.119919                          3      True                False
+1         1           mid      28.175448                        29.454463          -1.279015                          2      True                False
+2         2           mid      29.316957                        30.390579          -1.073622                          3      True                False
+3         3           mid      27.975451                        29.886090          -1.910638                          3     False                False
+4         4           mid      27.541904                        29.389468          -1.847565                          3      True                False
+5         5          cool      25.284910                        29.360361          -4.075451                          3      True                False
+6         6           mid      29.277997                        30.249520          -0.971523                          3      True                False
+7         7          cool      27.164619                        29.695273          -2.530654                          3      True                False
+8         8           mid      28.790010                        29.908047          -1.118037                          3      True                False
+9         9          cool      26.072742                        29.599737          -3.526995                          3      True                False
+10       10           mid      28.557750                        30.361339          -1.803589                          3      True                False
+11       11           mid      28.920765                        29.992286          -1.071521                          3      True                False
+12       12           mid      27.793875                        30.129017          -2.335141                          3      True                False
+13       13          cool      26.652370                        29.877623          -3.225253                          3      True                False
+14       14           mid      30.178061                        29.733685           0.444376                          3      True                False
+15       15           mid      27.117888                        30.050886          -2.932998                          3      True                False
+16       16          cool      25.980451                        29.506383          -3.525932                          3      True                False
+17       17           mid      29.423452                        30.713472          -1.290020                          3      True                False
+18       18          cool      26.735604                        29.485055          -2.749451                          3      True                False
+19       19           mid      27.958607                        29.999622          -2.041015                          3      True                False
+20       20           mid      29.039369                        29.943975          -0.904606                          2      True                False
+
+qc_valid yield by zone: {'cool': 1.0, 'hot': 1.0, 'mid': 0.9285714285714286}
+raw dorsal-measurement yield by zone: {'cool': 1.0, 'hot': 1.0, 'mid': 1.0}
+dorsal_mean_c vs ground truth: mean diff=-1.79C, mean |diff|=2.04C, n=21
+session wall time: 566.1s
+[shrink] Test_4_Back: 635 samples written
+
+=== Test_7 ===
+pre-entry filter: entry_time=28.48s thermal-clock, dropped 0/21 bouts
+bouts with valid frames: 21 planned samples: 63
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 635
+thermal pass: 697/697 frames read in 0.6s
+split_row=725 rgb_fps=60.000 bg from 29 frames
+per-sample measurement: 698 samples (63 stationary + 635 non-stationary) in 507.6s (597 succeeded)
+failure reasons: {'curled posture, no tail found': 89, 'ambiguous posture, no tail found': 12}
+posture breakdown (all attempted samples): {'curled': 334, 'ambiguous': 270, 'extended': 94}
+registration correction applied: 597 samples, magnitude median=2.9px mean=3.7px max=44.1px
+local edge refinement applied: 99/698 samples
+
+--- Test_7 bout table (n=21) ---
+    bout_id gradient_zone  dorsal_mean_c  gt_mouse_surface_temp_mean_bout  dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           hot      34.193441                        33.298805           0.894636                          3      True                False
+1         1           hot      34.312501                        33.045512           1.266990                          3      True                False
+2         2           hot      35.322981                        33.481988           1.840993                          2      True                False
+3         3           hot      35.869286                        34.366192           1.503094                          3      True                False
+4         4           hot      35.517935                        34.716892           0.801043                          3      True                False
+5         5           mid      28.691770                        31.170708          -2.478938                          3      True                False
+6         6          cool      25.757933                        29.365982          -3.608050                          1      True                False
+7         7           mid      29.610405                        31.540581          -1.930176                          1     False                False
+8         8           mid      30.387964                        31.512104          -1.124139                          3      True                False
+9         9           mid      30.579645                        31.775998          -1.196352                          3      True                False
+10       10           mid      30.198515                        31.604024          -1.405509                          3      True                False
+11       11           mid      30.240568                        31.393722          -1.153154                          3      True                False
+12       12           mid      30.205024                        31.101625          -0.896601                          2      True                False
+13       13           mid            NaN                        30.646978                NaN                          0     False                False
+14       14           mid      29.004001                        30.726203          -1.722202                          3      True                False
+15       15           mid      30.558074                        31.281397          -0.723323                          2      True                False
+16       16           mid      30.818688                        31.623861          -0.805173                          2      True                False
+17       17           mid      31.023863                        31.765862          -0.741999                          2      True                False
+18       18           mid      29.550241                        30.898530          -1.348288                          3      True                False
+19       19           mid      30.312566                        31.275124          -0.962558                          2      True                False
+20       20           mid      30.279371                        31.223805          -0.944434                          1      True                False
+
+qc_valid yield by zone: {'cool': 1.0, 'hot': 1.0, 'mid': 0.8666666666666667}
+raw dorsal-measurement yield by zone: {'cool': 1.0, 'hot': 1.0, 'mid': 0.9333333333333333}
+dorsal_mean_c vs ground truth: mean diff=-0.74C, mean |diff|=1.37C, n=20
+session wall time: 515.1s
+[shrink] Test_7: 597 samples written
+
+=== Test_7_Back ===
+pre-entry filter: entry_time=27.88s thermal-clock, dropped 0/17 bouts
+bouts with valid frames: 17 planned samples: 51
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 661
+thermal pass: 712/712 frames read in 0.6s
+split_row=725 rgb_fps=60.000 bg from 29 frames
+per-sample measurement: 712 samples (51 stationary + 661 non-stationary) in 450.1s (696 succeeded)
+failure reasons: {'ambiguous posture, no tail found': 4, 'curled posture, no tail found': 8, 'no mouse blob segmented': 4}
+posture breakdown (all attempted samples): {'ambiguous': 374, 'curled': 327, 'extended': 7}
+registration correction applied: 696 samples, magnitude median=4.4px mean=5.0px max=46.4px
+local edge refinement applied: 168/712 samples
+
+--- Test_7_Back bout table (n=17) ---
+    bout_id gradient_zone  dorsal_mean_c  gt_mouse_surface_temp_mean_bout  dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           mid      30.230510                        29.918786           0.311724                          3     False                False
+1         1           mid      30.665703                        30.269629           0.396073                          3     False                False
+2         2           hot      37.411312                        31.462681           5.948631                          3     False                False
+3         3           mid      26.878680                        29.309243          -2.430564                          3      True                False
+4         4           mid      31.117235                        31.947180          -0.829945                          3     False                False
+5         5           mid      30.500776                        30.317020           0.183756                          3      True                False
+6         6           hot      39.710169                        31.898688           7.811481                          3      True                False
+7         7           hot      42.564889                        32.209224          10.355666                          3     False                False
+8         8           hot      40.537135                        31.625054           8.912080                          3     False                False
+9         9           hot      32.864337                        31.439998           1.424339                          3     False                False
+10       10           mid      30.245580                        31.169403          -0.923823                          3      True                False
+11       11           mid      30.206507                        30.910646          -0.704138                          3      True                False
+12       12           mid      30.384397                        30.963384          -0.578987                          3      True                False
+13       13           mid      30.198217                        31.199875          -1.001658                          3      True                False
+14       14           mid      29.848614                        30.819822          -0.971207                          3     False                False
+15       15           mid      27.731863                        29.267578          -1.535715                          3      True                False
+16       16           mid      31.829676                        31.120324           0.709352                          3     False                False
+
+qc_valid yield by zone: {'hot': 0.2, 'mid': 0.5833333333333334}
+raw dorsal-measurement yield by zone: {'hot': 1.0, 'mid': 1.0}
+dorsal_mean_c vs ground truth: mean diff=1.59C, mean |diff|=2.65C, n=17
+session wall time: 457.7s
+[shrink] Test_7_Back: 696 samples written

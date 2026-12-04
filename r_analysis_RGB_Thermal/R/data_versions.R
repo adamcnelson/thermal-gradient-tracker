@@ -16,6 +16,10 @@
 #   retrack_v3_2026-10  slurm/run_retrack_all.sbatch RUN_TAG=retrack_v3_2026-10: v2 + clipped-ROI
 #                       fallback (mouse_roi_clipped column); same lanes, start frames and Stage 7
 #                       calibration as v2; joined into thermalFeatures/retrack_v3_2026-10/landmark_join/.
+#   retrack_v3_shadowfree_2026-12  slurm/run_stage7_variant.sbatch BASE_RUN=retrack_v3_2026-10
+#                       STAGE7_ARGS=--shadow-free-registration: v3 tracking/bouts/calibration unchanged,
+#                       Stage 7 registers and measures dorsal on the shadow-free RGB mask
+#                       (shrinkTest/README.md); joined into thermalFeatures/retrack_v3_shadowfree_2026-12/landmark_join/.
 # Paths are relative to r_analysis_RGB_Thermal/.
 
 DATA_VERSIONS <- list(
@@ -40,6 +44,12 @@ DATA_VERSIONS <- list(
   "retrack_v3_2026-10" = list(
     landmark_dir = "../thermalFeatures/retrack_v3_2026-10/landmark_join",
     stage7_configs = "../thermalFeatures/retrack_v3_2026-10/stage7/stage7_sessions_config_retrack_v3_2026-10.json",
+    tracking_csvs = "../thermalFeatures/retrack_v3_2026-10/retrack/master_tracking_with_metadata.csv"
+  ),
+  "retrack_v3_shadowfree_2026-12" = list(
+    landmark_dir = "../thermalFeatures/retrack_v3_shadowfree_2026-12/landmark_join",
+    stage7_configs = "../thermalFeatures/retrack_v3_shadowfree_2026-12/stage7/stage7_sessions_config_retrack_v3_shadowfree_2026-12.json",
+    # Tracking is unchanged from v3, so velocity/floor come from v3's master.
     tracking_csvs = "../thermalFeatures/retrack_v3_2026-10/retrack/master_tracking_with_metadata.csv"
   )
 )

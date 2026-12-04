@@ -1,0 +1,231 @@
+
+=== Test_3 ===
+pre-entry filter: entry_time=34.38s thermal-clock, dropped 0/21 bouts
+bouts with valid frames: 21 planned samples: 63
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 614
+thermal pass: 676/676 frames read in 0.5s
+split_row=728 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 677 samples (63 stationary + 614 non-stationary) in 223.2s (106 succeeded)
+failure reasons: {'skipped (not selected)': 571}
+posture breakdown (all attempted samples): {'ambiguous': 44, 'curled': 47, 'extended': 15}
+registration correction applied: 106 samples, magnitude median=12.9px mean=13.0px max=18.3px
+local edge refinement applied: 105/677 samples
+
+--- Test_3 bout table (n=21) ---
+    bout_id gradient_zone dorsal_mean_c  gt_mouse_surface_temp_mean_bout dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           hot          None                        31.523776               NaN                          0     False                False
+1         1           mid          None                        30.534725               NaN                          0     False                False
+2         2           mid          None                        29.898842               NaN                          0     False                False
+3         3           mid          None                        30.535823               NaN                          0     False                False
+4         4           mid          None                        29.189390               NaN                          0     False                False
+5         5           mid          None                        30.171756               NaN                          0     False                False
+6         6          cool          None                        30.044204               NaN                          0     False                False
+7         7           mid          None                        30.258278               NaN                          0     False                False
+8         8           mid          None                        30.293679               NaN                          0     False                False
+9         9           mid          None                        30.086360               NaN                          0     False                False
+10       10           mid          None                        29.910723               NaN                          0     False                False
+11       11           mid          None                        30.378340               NaN                          0     False                False
+12       12           mid          None                        30.202257               NaN                          0     False                False
+13       13           mid          None                        30.051752               NaN                          0     False                False
+14       14           mid          None                        29.986686               NaN                          0     False                False
+15       15           mid          None                        30.249729               NaN                          0     False                False
+16       16           mid          None                        30.029980               NaN                          0     False                False
+17       17          cool          None                        29.870120               NaN                          0     False                False
+18       18           mid          None                        30.220055               NaN                          0     False                False
+19       19          cool          None                        30.068936               NaN                          0     False                False
+20       20           mid          None                        29.962812               NaN                          0     False                False
+
+qc_valid yield by zone: {'cool': 0.0, 'hot': 0.0, 'mid': 0.0}
+raw dorsal-measurement yield by zone: {'cool': 0.0, 'hot': 0.0, 'mid': 0.0}
+session wall time: 232.1s
+[capture] Test_3: 106 selected
+
+=== Test_3_Back ===
+pre-entry filter: entry_time=38.73s thermal-clock, dropped 0/11 bouts
+bouts with valid frames: 11 planned samples: 33
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 987
+thermal pass: 1019/1019 frames read in 0.6s
+split_row=728 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 1020 samples (33 stationary + 987 non-stationary) in 274.7s (174 succeeded)
+failure reasons: {'skipped (not selected)': 846}
+posture breakdown (all attempted samples): {'ambiguous': 66, 'curled': 102, 'extended': 6}
+registration correction applied: 174 samples, magnitude median=9.9px mean=11.1px max=86.6px
+local edge refinement applied: 141/1020 samples
+
+--- Test_3_Back bout table (n=11) ---
+    bout_id gradient_zone dorsal_mean_c  gt_mouse_surface_temp_mean_bout dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0          cool          None                        29.172387               NaN                          0     False                False
+1         1           mid          None                        29.895122               NaN                          0     False                False
+2         2           mid          None                        29.379526               NaN                          0     False                False
+3         3           mid          None                        29.470804               NaN                          0     False                False
+4         4           mid          None                        29.386461               NaN                          0     False                False
+5         5           mid          None                        29.814817               NaN                          0     False                False
+6         6           mid          None                        29.799541               NaN                          0     False                False
+7         7          cool          None                        29.157781               NaN                          0     False                False
+8         8           mid          None                        29.433627               NaN                          0     False                False
+9         9           mid          None                        29.213835               NaN                          0     False                False
+10       10           mid          None                        29.274522               NaN                          0     False                False
+
+qc_valid yield by zone: {'cool': 0.0, 'mid': 0.0}
+raw dorsal-measurement yield by zone: {'cool': 0.0, 'mid': 0.0}
+session wall time: 282.7s
+[capture] Test_3_Back: 174 selected
+
+=== Test_4 ===
+pre-entry filter: entry_time=76.91s thermal-clock, dropped 0/20 bouts
+bouts with valid frames: 20 planned samples: 60
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 228
+thermal pass: 288/288 frames read in 0.4s
+split_row=725 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 288 samples (60 stationary + 228 non-stationary) in 201.2s (77 succeeded)
+failure reasons: {'skipped (not selected)': 211}
+posture breakdown (all attempted samples): {'ambiguous': 35, 'curled': 23, 'extended': 19}
+registration correction applied: 77 samples, magnitude median=5.5px mean=6.9px max=18.0px
+local edge refinement applied: 14/288 samples
+
+--- Test_4 bout table (n=20) ---
+    bout_id gradient_zone dorsal_mean_c  gt_mouse_surface_temp_mean_bout dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0          cool          None                        27.921418               NaN                          0     False                False
+1         1          cool          None                        27.046526               NaN                          0     False                False
+2         2          cool          None                        26.545429               NaN                          0     False                False
+3         3           mid          None                        27.225734               NaN                          0     False                False
+4         4          cool          None                        26.027518               NaN                          0     False                False
+5         5           mid          None                        27.892847               NaN                          0     False                False
+6         6           mid          None                        27.586286               NaN                          0     False                False
+7         7           mid          None                        26.593814               NaN                          0     False                False
+8         8           mid          None                        27.616746               NaN                          0     False                False
+9         9           mid          None                        27.685831               NaN                          0     False                False
+10       10           mid          None                        27.306641               NaN                          0     False                False
+11       11           mid          None                        26.965029               NaN                          0     False                False
+12       12           mid          None                        27.077269               NaN                          0     False                False
+13       13           mid          None                        27.042522               NaN                          0     False                False
+14       14          cool          None                        26.721381               NaN                          0     False                False
+15       15          cool          None                        26.338561               NaN                          0     False                False
+16       16           mid          None                        27.471852               NaN                          0     False                False
+17       17           mid          None                        28.027168               NaN                          0     False                False
+18       18           mid          None                        28.384461               NaN                          0     False                False
+19       19           mid          None                        28.827407               NaN                          0     False                False
+
+qc_valid yield by zone: {'cool': 0.0, 'mid': 0.0}
+raw dorsal-measurement yield by zone: {'cool': 0.0, 'mid': 0.0}
+session wall time: 208.5s
+[capture] Test_4: 77 selected
+
+=== Test_4_Back ===
+pre-entry filter: entry_time=81.68s thermal-clock, dropped 0/21 bouts
+bouts with valid frames: 21 planned samples: 63
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 591
+thermal pass: 653/653 frames read in 0.4s
+split_row=725 rgb_fps=60.000 bg from 30 frames
+per-sample measurement: 654 samples (63 stationary + 591 non-stationary) in 257.1s (122 succeeded)
+failure reasons: {'skipped (not selected)': 532}
+posture breakdown (all attempted samples): {'curled': 60, 'ambiguous': 60, 'extended': 2}
+registration correction applied: 122 samples, magnitude median=3.7px mean=5.4px max=55.6px
+local edge refinement applied: 43/654 samples
+
+--- Test_4_Back bout table (n=21) ---
+    bout_id gradient_zone dorsal_mean_c  gt_mouse_surface_temp_mean_bout dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           hot          None                        31.281530               NaN                          0     False                False
+1         1           mid          None                        29.454463               NaN                          0     False                False
+2         2           mid          None                        30.390579               NaN                          0     False                False
+3         3           mid          None                        29.886090               NaN                          0     False                False
+4         4           mid          None                        29.389468               NaN                          0     False                False
+5         5          cool          None                        29.360361               NaN                          0     False                False
+6         6           mid          None                        30.249520               NaN                          0     False                False
+7         7          cool          None                        29.695273               NaN                          0     False                False
+8         8           mid          None                        29.908047               NaN                          0     False                False
+9         9          cool          None                        29.599737               NaN                          0     False                False
+10       10           mid          None                        30.361339               NaN                          0     False                False
+11       11           mid          None                        29.992286               NaN                          0     False                False
+12       12           mid          None                        30.129017               NaN                          0     False                False
+13       13          cool          None                        29.877623               NaN                          0     False                False
+14       14           mid          None                        29.733685               NaN                          0     False                False
+15       15           mid          None                        30.050886               NaN                          0     False                False
+16       16          cool          None                        29.506383               NaN                          0     False                False
+17       17           mid          None                        30.713472               NaN                          0     False                False
+18       18          cool          None                        29.485055               NaN                          0     False                False
+19       19           mid          None                        29.999622               NaN                          0     False                False
+20       20           mid          None                        29.943975               NaN                          0     False                False
+
+qc_valid yield by zone: {'cool': 0.0, 'hot': 0.0, 'mid': 0.0}
+raw dorsal-measurement yield by zone: {'cool': 0.0, 'hot': 0.0, 'mid': 0.0}
+session wall time: 264.6s
+[capture] Test_4_Back: 122 selected
+
+=== Test_7 ===
+pre-entry filter: entry_time=28.48s thermal-clock, dropped 0/21 bouts
+bouts with valid frames: 21 planned samples: 63
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 635
+thermal pass: 697/697 frames read in 0.5s
+split_row=725 rgb_fps=60.000 bg from 29 frames
+per-sample measurement: 698 samples (63 stationary + 635 non-stationary) in 215.4s (119 succeeded)
+failure reasons: {'skipped (not selected)': 579}
+posture breakdown (all attempted samples): {'extended': 19, 'ambiguous': 56, 'curled': 44}
+registration correction applied: 119 samples, magnitude median=3.7px mean=5.0px max=44.1px
+local edge refinement applied: 33/698 samples
+
+--- Test_7 bout table (n=21) ---
+    bout_id gradient_zone dorsal_mean_c  gt_mouse_surface_temp_mean_bout dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           hot          None                        33.298805               NaN                          0     False                False
+1         1           hot          None                        33.045512               NaN                          0     False                False
+2         2           hot          None                        33.481988               NaN                          0     False                False
+3         3           hot          None                        34.366192               NaN                          0     False                False
+4         4           hot          None                        34.716892               NaN                          0     False                False
+5         5           mid          None                        31.170708               NaN                          0     False                False
+6         6          cool          None                        29.365982               NaN                          0     False                False
+7         7           mid          None                        31.540581               NaN                          0     False                False
+8         8           mid          None                        31.512104               NaN                          0     False                False
+9         9           mid          None                        31.775998               NaN                          0     False                False
+10       10           mid          None                        31.604024               NaN                          0     False                False
+11       11           mid          None                        31.393722               NaN                          0     False                False
+12       12           mid          None                        31.101625               NaN                          0     False                False
+13       13           mid          None                        30.646978               NaN                          0     False                False
+14       14           mid          None                        30.726203               NaN                          0     False                False
+15       15           mid          None                        31.281397               NaN                          0     False                False
+16       16           mid          None                        31.623861               NaN                          0     False                False
+17       17           mid          None                        31.765862               NaN                          0     False                False
+18       18           mid          None                        30.898530               NaN                          0     False                False
+19       19           mid          None                        31.275124               NaN                          0     False                False
+20       20           mid          None                        31.223805               NaN                          0     False                False
+
+qc_valid yield by zone: {'cool': 0.0, 'hot': 0.0, 'mid': 0.0}
+raw dorsal-measurement yield by zone: {'cool': 0.0, 'hot': 0.0, 'mid': 0.0}
+session wall time: 222.6s
+[capture] Test_7: 119 selected
+
+=== Test_7_Back ===
+pre-entry filter: entry_time=27.88s thermal-clock, dropped 0/17 bouts
+bouts with valid frames: 17 planned samples: 51
+non-stationary eligible samples (1Hz, qc-ok, post-entry): 661
+thermal pass: 712/712 frames read in 0.5s
+split_row=725 rgb_fps=60.000 bg from 29 frames
+per-sample measurement: 712 samples (51 stationary + 661 non-stationary) in 275.3s (149 succeeded)
+failure reasons: {'skipped (not selected)': 563}
+posture breakdown (all attempted samples): {'curled': 65, 'ambiguous': 82, 'extended': 2}
+registration correction applied: 149 samples, magnitude median=3.5px mean=4.5px max=17.9px
+local edge refinement applied: 70/712 samples
+
+--- Test_7_Back bout table (n=17) ---
+    bout_id gradient_zone dorsal_mean_c  gt_mouse_surface_temp_mean_bout dorsal_minus_gt_c  n_samples_dorsal_measured  qc_valid  sync_low_confidence
+0         0           mid          None                        29.918786               NaN                          0     False                False
+1         1           mid          None                        30.269629               NaN                          0     False                False
+2         2           hot          None                        31.462681               NaN                          0     False                False
+3         3           mid          None                        29.309243               NaN                          0     False                False
+4         4           mid          None                        31.947180               NaN                          0     False                False
+5         5           mid          None                        30.317020               NaN                          0     False                False
+6         6           hot          None                        31.898688               NaN                          0     False                False
+7         7           hot          None                        32.209224               NaN                          0     False                False
+8         8           hot          None                        31.625054               NaN                          0     False                False
+9         9           hot          None                        31.439998               NaN                          0     False                False
+10       10           mid          None                        31.169403               NaN                          0     False                False
+11       11           mid          None                        30.910646               NaN                          0     False                False
+12       12           mid          None                        30.963384               NaN                          0     False                False
+13       13           mid          None                        31.199875               NaN                          0     False                False
+14       14           mid          None                        30.819822               NaN                          0     False                False
+15       15           mid          None                        29.267578               NaN                          0     False                False
+16       16           mid          None                        31.120324               NaN                          0     False                False
+
+qc_valid yield by zone: {'hot': 0.0, 'mid': 0.0}
+raw dorsal-measurement yield by zone: {'hot': 0.0, 'mid': 0.0}
+session wall time: 282.7s
+[capture] Test_7_Back: 149 selected
